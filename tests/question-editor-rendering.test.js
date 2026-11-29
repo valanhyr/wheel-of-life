@@ -34,7 +34,7 @@ test("editor renders areas, questions, editable text and export controls", async
     assert.ok(review.includes("No comparable"));
     assert.ok(review.includes("respuestas históricas"));
     const { default: App } = await server.ssrLoadModule("/src/App.jsx");
-    const appHtml = renderToStaticMarkup(React.createElement(App));
+    const appHtml = renderToStaticMarkup(React.createElement(App, { initialSession: { status: "authenticated", user: { id: "u1", email: "ana@example.com" } } }));
     assert.ok(appHtml.includes("Editar preguntas"));
     assert.ok(!appHtml.includes("Confirmar y guardar JSON"));
   } finally {

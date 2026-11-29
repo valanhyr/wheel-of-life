@@ -46,6 +46,8 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
     }
   }
 
+  const signedIn = session.status === "authenticated";
+
   return (
     <header className="app__header" ref={headerRef}>
       <div className="app__brand">
@@ -53,10 +55,10 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
         <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
       </div>
       <nav className="app__header-actions" aria-label="Acciones principales">
-        {hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
-        <button type="button" className="header-link" onClick={onExport}>Exportar progreso</button>
-        <button type="button" className="header-link" onClick={onImport}>Importar progreso</button>
-        {!showEditor && <button type="button" className="header-link" onClick={onReset}>Reiniciar</button>}
+        {signedIn && hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
+        {signedIn && <button type="button" className="header-link" onClick={onExport}>Exportar progreso</button>}
+        {signedIn && <button type="button" className="header-link" onClick={onImport}>Importar progreso</button>}
+        {signedIn && !showEditor && <button type="button" className="header-link" onClick={onReset}>Reiniciar</button>}
         {session.status === "checking" && <span className="account-status" role="status">Comprobando sesión…</span>}
         {session.status === "anonymous" && <a ref={loginRef} className="header-login" href="/api/v1/auth/google" onClick={onLogin}>Iniciar sesión</a>}
         {session.status === "error" && <span className="account-error" role="status">No se pudo consultar la sesión. <button type="button" className="header-link" onClick={onRetry}>Reintentar</button></span>}

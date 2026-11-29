@@ -114,13 +114,18 @@ test("the app shows Google login only after the API reports no session", async (
 });
 
 test("login asks before abandoning questionnaire answers and respects cancellation", async () => {
-  await withApp(async () => new Response(null, { status: 401 }), async ({ window, document, click, button }) => {
+  let signedIn = true;
+  const fetchImpl = async (url) => {
+    if (url === "/api/v1/auth/logout") { signedIn = false; return new Response(null, { status: 204 }); }
+    return signedIn ? Response.json({ user: { id: "user-1", email: "ana@example.com" } }) : new Response(null, { status: 401 });
+  };
+  await withApp(fetchImpl, async ({ window, document, click, button }) => {
     await click(document.querySelector('[aria-label="Comenzar cuestionario de Salud"]'));
     await click(button("Comenzar"));
     await click(button("Continuar a las preguntas"));
-    const answer = document.querySelector('input[type="radio"]');
-    await click(answer);
-    assert.equal(answer.checked, true);
+    await click(document.querySelector('input[type="radio"]'));
+    await click(document.querySelector(".account__toggle"));
+    await click(button("Cerrar sesión"));
     let prompt = "";
     window.confirm = (message) => { prompt = message; return false; };
     const login = document.querySelector('a[href="/api/v1/auth/google"]');
@@ -128,11 +133,10 @@ test("login asks before abandoning questionnaire answers and respects cancellati
     await React.act(async () => { login.dispatchEvent(event); });
     assert.equal(event.defaultPrevented, true);
     assert.match(prompt, /export/i);
-    assert.equal(answer.checked, true);
   });
 });
 
-test("account menu supports Escape and logout keeps the current questionnaire", async () => {
+test("logout returns to the welcome page and hides the wheel", async () => {
   const fetchImpl = async (url, options) => {
     if (url === "/api/v1/me") return Response.json({ user: { id: "user-1", email: "ana@example.com" } });
     assert.equal(url, "/api/v1/auth/logout");
@@ -140,11 +144,6 @@ test("account menu supports Escape and logout keeps the current questionnaire", 
     return new Response(null, { status: 204 });
   };
   await withApp(fetchImpl, async ({ window, document, click, button }) => {
-    await click(document.querySelector('[aria-label="Comenzar cuestionario de Salud"]'));
-    await click(button("Comenzar"));
-    await click(button("Continuar a las preguntas"));
-    await click(document.querySelector('input[type="radio"]'));
-
     const account = document.querySelector(".account__toggle");
     assert.match(account.textContent, /ana/);
     await click(account);
@@ -162,7 +161,8 @@ test("account menu supports Escape and logout keeps the current questionnaire", 
     const login = document.querySelector('a[href="/api/v1/auth/google"]');
     assert.ok(login);
     assert.ok(document.activeElement === login, "keyboard focus must move to the login control");
-    assert.equal(document.querySelector('input[type="radio"]').checked, true);
+    assert.ok(document.querySelector(".welcome__title"), "the welcome page must replace the wheel");
+    assert.equal(document.querySelector(".layout"), null);
   });
 });
 
@@ -240,19 +240,19 @@ test("the account menu stays inside the viewport on narrow screens", async () =>
 });
 
 test("returning to a tab refreshes login state without losing its answers", async () => {
-  let user = null;
+  let user = { id: "user-1", email: "ana@example.com" };
   await withApp(async () => user ? Response.json({ user }) : new Response(null, { status: 401 }), async ({ window, document, click, button }) => {
     await click(document.querySelector('[aria-label="Comenzar cuestionario de Salud"]'));
     await click(button("Comenzar"));
     await click(button("Continuar a las preguntas"));
     await click(document.querySelector('input[type="radio"]'));
-    user = { id: "user-1", email: "ana@example.com" };
-    await React.act(async () => { document.dispatchEvent(new window.Event("visibilitychange")); });
-    assert.match(document.querySelector(".account__toggle")?.textContent ?? "", /ana/);
-    assert.equal(document.querySelector('input[type="radio"]').checked, true);
     user = null;
     await React.act(async () => { document.dispatchEvent(new window.Event("visibilitychange")); });
     assert.ok(document.querySelector('a[href="/api/v1/auth/google"]'));
+    assert.equal(document.querySelector('input[type="radio"]'), null, "the questionnaire is hidden without a session");
+    user = { id: "user-1", email: "ana@example.com" };
+    await React.act(async () => { document.dispatchEvent(new window.Event("visibilitychange")); });
+    assert.match(document.querySelector(".account__toggle")?.textContent ?? "", /ana/);
     assert.equal(document.querySelector('input[type="radio"]').checked, true);
   });
 });

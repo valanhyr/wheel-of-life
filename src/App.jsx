@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "./AppHeader";
+import { Welcome } from "./Welcome";
 import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
 import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.js";
@@ -461,7 +462,7 @@ export function PriorityRanking({ selfEval, scores }) {
 
 /* -------------------------------------------------------------------- app */
 
-export default function App() {
+export default function App({ initialSession = { status: "checking" } }) {
   const [selfEval, setSelfEval] = useState(() => new Array(TOTAL).fill(5));
   const [activeIndex, setActiveIndex] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -470,12 +471,22 @@ export default function App() {
   const [showEditor, setShowEditor] = useState(false);
   const [sectionFlow, setSectionFlow] = useState(null);
   const [transferStatus, setTransferStatus] = useState("");
-  const [session, setSession] = useState({ status: "checking" });
+  const [session, setSession] = useState(initialSession);
+  const [loginDenied, setLoginDenied] = useState(false);
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
   const fileInput = useRef(null);
   const sessionRequest = useRef(null);
   const logoutInProgress = useRef(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("login") !== "denied") return;
+    setLoginDenied(true);
+    params.delete("login");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  }, []);
 
   useEffect(() => {
     function refresh() {
@@ -617,6 +628,7 @@ export default function App() {
   }
 
   const areaStep = sectionFlow === "questions" ? "quiz" : sectionFlow === "summary" ? "result" : "initial";
+  const signedIn = session.status === "authenticated";
 
   function handleBackToWheel() {
     setSectionFlow(null);
@@ -649,12 +661,12 @@ export default function App() {
         onHeightChange={setHeaderHeight}
       />
       <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
-      <div className="app__transfer-note">
+      {signedIn && <div className="app__transfer-note">
         <p>El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; esta página no guarda el progreso automáticamente.</p>
         <p role="status" aria-live="polite">{transferStatus}</p>
-      </div>
+      </div>}
 
-      {showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />

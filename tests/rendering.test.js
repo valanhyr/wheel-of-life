@@ -140,7 +140,7 @@ test("the initial screen has no global self-evaluation; perception is collected 
   const server = await createServer({ configFile: false, cacheDir: "node_modules/.vite-render-tests", optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, watch: null }, appType: "custom" });
   try {
     const { default: App, SectionSelfEval } = await server.ssrLoadModule("/src/App.jsx");
-    const html = renderToStaticMarkup(React.createElement(App));
+    const html = renderToStaticMarkup(React.createElement(App, { initialSession: { status: "authenticated", user: { id: "u1", email: "ana@example.com" } } }));
     assert.ok(!html.includes("Autoevaluación rápida"), "the global self-evaluation section must be removed");
     assert.ok(!html.includes("Ir al cuestionario"), "the global self-evaluation action must be removed");
     assert.ok(html.includes("Cómo usar la rueda"), "the landing must show the wheel instructions");
