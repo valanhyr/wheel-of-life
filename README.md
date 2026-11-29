@@ -15,7 +15,14 @@ La web utiliza rutas relativas `/api/v1/*`. En desarrollo, Vite las reenvía al 
 1. En el proyecto `wol-api`, aplica las migraciones locales con `npx wrangler d1 migrations apply wol-api-db --local` y arranca el Worker con `npm run dev`.
 2. En `wol-api/.dev.vars`, configura `APP_ORIGIN` con el origen exacto mostrado por Vite, por ejemplo `http://127.0.0.1:5173`, y configura las credenciales de Google. No compartas ese archivo.
 3. En Google Cloud, registra la URI de redirección de ese mismo origen, por ejemplo `http://127.0.0.1:5173/api/v1/auth/google/callback`.
-4. Arranca la web con `npm run dev`. Si el Worker usa otro puerto, establece `WOL_API_LOCAL_URL` en el entorno de Vite; no incluyas secretos en esa variable.
+4. Arranca la web con `npm run local`. Si el Worker usa otro puerto, establece `WOL_API_LOCAL_URL` en el entorno de Vite; no incluyas secretos en esa variable.
+
+### Entornos
+
+- `npm run local`: web local contra la API local (`WOL_API_LOCAL_URL`, por defecto `http://127.0.0.1:8787`). Es el único modo donde funciona el login completo con Google.
+- `npm run dev`: web local contra la API de desarrollo (`WOL_API_DEV_URL`, por defecto `wol-api-dev`). Sirve para ver datos reales; el login no completa porque Google vuelve al origen de Pages.
+- `npm run prod`: web local contra la API de producción. Exige `WOL_API_PROD_URL` (por ejemplo en `.env.prod`, ignorado por git; ver `.env.example`) y avisa de que usa datos reales. Hoy no existe Worker de producción, así que falla hasta que se cree.
+- `WOL_API_TARGET` sobrescribe el destino de cualquiera de los modos.
 
 En Cloudflare Pages, configura un Service Binding llamado `WOL_API` hacia el Worker `wol-api` y registra en Google la URI `https://TU-PROYECTO.pages.dev/api/v1/auth/google/callback`. Ajusta el `APP_ORIGIN` del Worker al origen de Pages y aplica las migraciones remotas antes de desplegar. La función `functions/api/v1/[[path]].js` reenvía las peticiones sin exponer el Worker directamente.
 
