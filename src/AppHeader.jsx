@@ -1,0 +1,80 @@
+import React, { useEffect, useRef, useState } from "react";
+
+export function displayName(email) {
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+$/.test(email)) return "Mi cuenta";
+  return email.slice(0, email.indexOf("@"));
+}
+
+export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onReset, onLogin, onLogout, onRetry, onHeightChange }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef(null);
+  const accountRef = useRef(null);
+  const accountButtonRef = useRef(null);
+  const loginRef = useRef(null);
+
+  useEffect(() => {
+    if (session.status === "anonymous" && session.focusAfterLogout) loginRef.current?.focus();
+  }, [session.status, session.focusAfterLogout]);
+
+  useEffect(() => {
+    if (!onHeightChange || !headerRef.current) return;
+    const header = headerRef.current;
+    const measure = () => onHeightChange(header.getBoundingClientRect().height);
+    measure();
+    if (typeof window.ResizeObserver === "function") {
+      const observer = new window.ResizeObserver(measure);
+      observer.observe(header);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [onHeightChange]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOutside = (event) => {
+      if (!accountRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [menuOpen]);
+
+  function handleAccountKeyDown(event) {
+    if (event.key === "Escape" && menuOpen) {
+      setMenuOpen(false);
+      accountButtonRef.current?.focus();
+    }
+  }
+
+  return (
+    <header className="app__header" ref={headerRef}>
+      <div className="app__brand">
+        <h1 className="app__title">Rueda de la Vida</h1>
+        <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
+      </div>
+      <nav className="app__header-actions" aria-label="Acciones principales">
+        {hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
+        <button type="button" className="header-link" onClick={onExport}>Exportar progreso</button>
+        <button type="button" className="header-link" onClick={onImport}>Importar progreso</button>
+        {!showEditor && <button type="button" className="header-link" onClick={onReset}>Reiniciar</button>}
+        {session.status === "checking" && <span className="account-status" role="status">Comprobando sesión…</span>}
+        {session.status === "anonymous" && <a ref={loginRef} className="header-login" href="/api/v1/auth/google" onClick={onLogin}>Iniciar sesión</a>}
+        {session.status === "error" && <span className="account-error" role="status">No se pudo consultar la sesión. <button type="button" className="header-link" onClick={onRetry}>Reintentar</button></span>}
+        {session.status === "authenticated" && (
+          <div className="account" ref={accountRef} onKeyDown={handleAccountKeyDown} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}>
+            <button type="button" ref={accountButtonRef} className="account__toggle" aria-expanded={menuOpen} aria-controls="account-menu" onClick={() => setMenuOpen((open) => !open)}>
+              {displayName(session.user.email)} <span aria-hidden="true">▾</span>
+            </button>
+            {menuOpen && <div className="account__menu" id="account-menu">
+              <span className="account__name">{displayName(session.user.email)}</span>
+              <button type="button" className="account__logout" onClick={onLogout} disabled={session.loggingOut}>Cerrar sesión</button>
+              {session.logoutError && <p className="account__error" role="alert">No se pudo cerrar la sesión.</p>}
+            </div>}
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+}

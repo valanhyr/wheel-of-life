@@ -8,6 +8,19 @@ Aplicación React para comparar la percepción inicial de ocho áreas de la vida
 - `npm test` (Node 22.12 o posterior)
 - `npm run build`
 
+## Conexión con la API
+
+La web utiliza rutas relativas `/api/v1/*`. En desarrollo, Vite las reenvía al Worker local en `http://127.0.0.1:8787`; el editor local `/api/editor/questions` mantiene su ruta independiente.
+
+1. En el proyecto `wol-api`, aplica las migraciones locales con `npx wrangler d1 migrations apply wol-api-db --local` y arranca el Worker con `npm run dev`.
+2. En `wol-api/.dev.vars`, configura `APP_ORIGIN` con el origen exacto mostrado por Vite, por ejemplo `http://127.0.0.1:5173`, y configura las credenciales de Google. No compartas ese archivo.
+3. En Google Cloud, registra la URI de redirección de ese mismo origen, por ejemplo `http://127.0.0.1:5173/api/v1/auth/google/callback`.
+4. Arranca la web con `npm run dev`. Si el Worker usa otro puerto, establece `WOL_API_LOCAL_URL` en el entorno de Vite; no incluyas secretos en esa variable.
+
+En Cloudflare Pages, configura un Service Binding llamado `WOL_API` hacia el Worker `wol-api` y registra en Google la URI `https://TU-PROYECTO.pages.dev/api/v1/auth/google/callback`. Ajusta el `APP_ORIGIN` del Worker al origen de Pages y aplica las migraciones remotas antes de desplegar. La función `functions/api/v1/[[path]].js` reenvía las peticiones sin exponer el Worker directamente.
+
+La cabecera muestra «Iniciar sesión» cuando no hay una sesión activa y el nombre anterior a `@` cuando Google ha verificado el email. Las sesiones antiguas sin email muestran «Mi cuenta» hasta el siguiente inicio de sesión. Si hay progreso en memoria, la aplicación avisa antes de salir hacia Google; se puede exportar primero. Cerrar sesión no borra el progreso actual.
+
 ## Datos y cálculo
 
 - `src/data/questions.json`: ocho áreas y 216 preguntas. Cada área aporta 22 puntuables con factores transversales, 1 de prioridad y 4 de contexto.

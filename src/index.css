@@ -110,11 +110,19 @@ ul {
 }
 
 .app__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.65rem 1.5rem;
   flex-wrap: wrap;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  padding: 0.8rem var(--pad);
+  background: rgba(5, 11, 31, 0.96);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .app__transfer-note {
@@ -589,7 +597,76 @@ ul {
   align-content: start;
 }
 
-.app__header-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.app__header-actions { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; }
+.header-link, .header-login, .account__toggle, .account__logout {
+  font: inherit;
+  cursor: pointer;
+}
+.header-link {
+  padding: .35rem 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  font-size: .85rem;
+  text-align: left;
+}
+.header-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25rem; }
+.header-login, .account__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .75rem;
+  color: var(--text);
+  background: rgba(124, 58, 237, .18);
+  border: 1px solid rgba(167, 139, 250, .55);
+  border-radius: var(--radius-sm);
+  font-size: .85rem;
+  text-decoration: none;
+}
+.header-login:hover, .account__toggle:hover { background: rgba(124, 58, 237, .3); }
+.header-link:focus-visible, .header-login:focus-visible, .account__toggle:focus-visible, .account__logout:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+.account { position: relative; }
+.account__toggle { max-width: min(14rem, 55vw); overflow: hidden; white-space: nowrap; }
+.account__menu {
+  position: absolute;
+  top: calc(100% + .4rem);
+  right: 0;
+  display: grid;
+  min-width: 11rem;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: .5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #101a35;
+  box-shadow: var(--shadow);
+}
+.account__name { padding: .5rem .6rem; color: var(--text-muted); overflow-wrap: anywhere; font-size: .8rem; }
+.account__logout { padding: .6rem; border: 0; border-radius: 6px; background: transparent; color: var(--text); text-align: left; font-size: .85rem; }
+.account__logout:hover { background: var(--surface-strong); }
+.account__logout:disabled { cursor: wait; opacity: .6; }
+.account__error, .account-error, .account-status { color: var(--text-muted); font-size: .8rem; }
+.account__error { padding: .4rem .6rem; color: #fecaca; }
+
+@media (max-width: 63.99em) {
+  .account__menu {
+    position: fixed;
+    top: calc(var(--app-header-height, 0px) + .4rem);
+    left: var(--pad);
+    right: var(--pad);
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+@media (max-width: 29.99em) {
+  .app__header { padding-block: .65rem; }
+  .app__title { font-size: 1.2rem; }
+  .app__header-actions { gap: .2rem .75rem; }
+  .header-link, .header-login, .account__toggle { font-size: .78rem; }
+}
 
 /* ------------------------------------------------------ question editor -- */
 .editor { display: grid; gap: 1rem; }
@@ -655,7 +732,7 @@ ul {
 .editor__notice--error ul { list-style: disc; padding-left: 1.2rem; margin-top: .5rem; }
 .btn--danger { background: rgba(248,113,113,.12); color: #fecaca; border: 1px solid rgba(248,113,113,.35); }
 @media (min-width: 768px) { .editor__layout { grid-template-columns: 12rem minmax(0, 1fr); } .editor__detail { grid-column: 2; } }
-@media (min-width: 1100px) { .editor__layout { grid-template-columns: 12rem minmax(0, 1.2fr) minmax(19rem, .85fr); } .editor__detail { grid-column: auto; position: sticky; top: 1rem; } }
+@media (min-width: 1100px) { .editor__layout { grid-template-columns: 12rem minmax(0, 1.2fr) minmax(19rem, .85fr); } .editor__detail { grid-column: auto; position: sticky; top: calc(var(--app-header-height, 0px) + 1rem); } }
 
 .scale--choices { grid-template-columns: minmax(0, 1fr); }
 .dimension-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
@@ -1531,7 +1608,7 @@ ul {
 @media (max-width: 63.99em) {
   .layout.is-focus .layout__wheel {
     position: sticky;
-    top: 0;
+    top: var(--app-header-height, 0px);
     z-index: 5;
     padding-block: 0.4rem;
     margin-bottom: calc(var(--gap) * -0.35);
@@ -1572,11 +1649,11 @@ ul {
 
   .layout__wheel {
     position: sticky;
-    top: var(--gap);
+    top: calc(var(--app-header-height, 0px) + var(--gap));
     /* La columna incluye rueda + ranking: si no cabe en el viewport, se desplaza dentro
        de sí misma para que el ranking nunca quede inalcanzable. */
-    max-height: calc(100vh - var(--gap) * 2);
-    max-height: calc(100dvh - var(--gap) * 2);
+    max-height: calc(100vh - var(--app-header-height, 0px) - var(--gap) * 2);
+    max-height: calc(100dvh - var(--app-header-height, 0px) - var(--gap) * 2);
     overflow-y: auto;
     scrollbar-width: thin;
     padding-bottom: 0.25rem;

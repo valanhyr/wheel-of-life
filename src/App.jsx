@@ -1,6 +1,8 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AppHeader } from "./AppHeader";
 import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
+import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.js";
 import {
   areas,
   questions,
@@ -468,7 +470,35 @@ export default function App() {
   const [showEditor, setShowEditor] = useState(false);
   const [sectionFlow, setSectionFlow] = useState(null);
   const [transferStatus, setTransferStatus] = useState("");
+  const [session, setSession] = useState({ status: "checking" });
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const fileInput = useRef(null);
+  const sessionRequest = useRef(null);
+  const logoutInProgress = useRef(false);
+
+  useEffect(() => {
+    function refresh() {
+      if (logoutInProgress.current) return;
+      sessionRequest.current?.abort();
+      const controller = new AbortController();
+      sessionRequest.current = controller;
+      loadSession(fetch, controller.signal).then((user) => {
+        if (!controller.signal.aborted) setSession(user ? { status: "authenticated", user } : { status: "anonymous" });
+      }).catch(() => {
+        if (!controller.signal.aborted) setSession({ status: "error" });
+      });
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") refresh();
+    }
+    refresh();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      sessionRequest.current?.abort();
+    };
+  }, [sessionAttempt]);
 
   const scores = useMemo(() => areaScores(answers), [answers]);
 
@@ -485,6 +515,27 @@ export default function App() {
 
   function handleAnswer(id, value) {
     setAnswers((prev) => ({ ...prev, [id]: value }));
+  }
+
+  function handleLogin(event) {
+    if (hasUnsavedProgress(answers, selfEval) && !window.confirm(
+      "Tu progreso solo está en esta página y se perderá al iniciar sesión. Puedes exportarlo antes de continuar. ¿Quieres continuar?",
+    )) event.preventDefault();
+  }
+
+  async function handleLogout() {
+    if (logoutInProgress.current) return;
+    logoutInProgress.current = true;
+    sessionRequest.current?.abort();
+    setSession((current) => ({ ...current, loggingOut: true, logoutError: false }));
+    try {
+      await endSession();
+      setSession({ status: "anonymous", focusAfterLogout: true });
+    } catch {
+      setSession((current) => ({ ...current, loggingOut: false, logoutError: true }));
+    } finally {
+      logoutInProgress.current = false;
+    }
   }
 
   function handleStartSection(areaIdx) {
@@ -583,20 +634,21 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <header className="app__header">
-        <div>
-          <h1 className="app__title">Rueda de la Vida</h1>
-          <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
-        </div>
-        <div className="app__header-actions">
-          {LocalQuestionEditor && !showEditor && <button type="button" className="btn btn--ghost" onClick={() => setShowEditor(true)}>Editar preguntas</button>}
-          <button type="button" className="btn btn--ghost" onClick={handleExport}>Exportar progreso</button>
-          <button type="button" className="btn btn--ghost" onClick={() => fileInput.current?.click()}>Importar progreso</button>
-          <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
-          {!showEditor && <button type="button" className="btn btn--ghost" onClick={reset}>Reiniciar</button>}
-        </div>
-      </header>
+    <div className="app" style={{ "--app-header-height": `${headerHeight}px` }}>
+      <AppHeader
+        session={session}
+        hasEditor={Boolean(LocalQuestionEditor)}
+        showEditor={showEditor}
+        onEdit={() => setShowEditor(true)}
+        onExport={handleExport}
+        onImport={() => fileInput.current?.click()}
+        onReset={reset}
+        onLogin={handleLogin}
+        onLogout={handleLogout}
+        onRetry={() => { setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
+        onHeightChange={setHeaderHeight}
+      />
+      <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
       <div className="app__transfer-note">
         <p>El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; esta página no guarda el progreso automáticamente.</p>
         <p role="status" aria-live="polite">{transferStatus}</p>
