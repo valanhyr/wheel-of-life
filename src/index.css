@@ -100,9 +100,8 @@ ul {
 
 .app {
   width: 100%;
-  max-width: 90rem;
-  margin-inline: auto;
-  padding: var(--pad);
+  --gutter: max(var(--pad), calc((100vw - 90rem) / 2));
+  padding: var(--pad) var(--gutter);
   padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
@@ -118,7 +117,7 @@ ul {
   justify-content: space-between;
   gap: 0.65rem 1.5rem;
   flex-wrap: wrap;
-  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--gutter)) 0;
   padding: 0.8rem var(--pad);
   background: rgba(5, 11, 31, 0.96);
   border-bottom: 1px solid var(--border-strong);
