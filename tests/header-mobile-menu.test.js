@@ -84,3 +84,11 @@ test("stylesheet shows the hamburger and a side drawer only on mobile", () => {
   assert.match(block, /\.app__header-actions\.is-open[^}]*transform:\s*none/);
   assert.match(block, /\.app__backdrop/);
 });
+
+test("header brand shows the logo mark to the left of the title", () => withHeader((AppHeader) => {
+  const html = renderToStaticMarkup(React.createElement(AppHeader, { session }));
+  assert.match(html, /<img[^>]*class="app__logo"[^>]*src="\/assets\/logo-mark\.svg"[^>]*alt=""[^>]*\/>.*<h1/s);
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  assert.match(css, /\n\.app__brand \{[^}]*display:\s*flex/);
+  assert.match(css, /\n\.app__logo \{[^}]*width:/);
+}));

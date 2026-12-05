@@ -69,8 +69,11 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
   return (
     <header className="app__header" ref={headerRef}>
       <div className="app__brand">
-        <h1 className="app__title">Rueda de la Vida</h1>
-        <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
+        <img className="app__logo" src="/assets/logo-mark.svg" alt="" width="44" height="44" />
+        <div>
+          <h1 className="app__title">Rueda de la Vida</h1>
+          <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
+        </div>
       </div>
       <button type="button" className="app__menu-toggle" ref={navToggleRef} aria-controls="app-nav" aria-expanded={navOpen} aria-label={navOpen ? "Cerrar menú" : "Abrir menú"} onClick={() => setNavOpen((open) => !open)}>
         <span className="app__menu-icon" aria-hidden="true" />

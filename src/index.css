@@ -145,6 +145,9 @@ ul {
   color: transparent;
 }
 
+.app__brand { display: flex; align-items: center; gap: .75rem; }
+.app__logo { width: 2.75rem; height: 2.75rem; flex: none; }
+
 .app__subtitle {
   font-size: 0.8rem;
   color: var(--text-muted);
