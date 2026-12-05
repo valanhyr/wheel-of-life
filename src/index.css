@@ -23,6 +23,8 @@
   --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
   --gap: 1rem;
   --pad: 1rem;
+  --container-max: 94rem;
+  --gutter: max(var(--pad), calc((100vw - var(--container-max)) / 2));
 }
 
 /* Finance recommendation panel: compact cards, keyboard-friendly route choices. */
@@ -100,7 +102,6 @@ ul {
 
 .app {
   width: 100%;
-  --gutter: max(var(--pad), calc((100vw - 90rem) / 2));
   padding: var(--pad) var(--gutter);
   padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
   display: flex;
@@ -1714,11 +1715,16 @@ ul {
 
 /* ------------------------------------------------------------- footer -- */
 
+/* full-width band whose content aligns with the max-width page container */
+.bleed {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+
 .footer {
   margin-top: var(--gap);
-  margin-inline: calc(-1 * var(--gutter));
   margin-bottom: calc(-1 * (var(--pad) + env(safe-area-inset-bottom, 0px)));
-  padding: 1.75rem var(--pad) env(safe-area-inset-bottom, 0px);
+  padding-block: 1.75rem env(safe-area-inset-bottom, 0px);
   background: rgba(2, 6, 18, 0.98);
   border-top: 1px solid var(--border-strong);
   color: var(--text-muted);

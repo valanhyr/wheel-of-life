@@ -64,6 +64,17 @@ test("footer is full-bleed with a darker background than the header", async () =
   const { readFileSync } = await import("node:fs");
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
   const rule = css.match(/\n\.footer \{([^}]*)\}/)[1];
-  assert.match(rule, /margin-inline:\s*calc\(-1 \* var\(--gutter\)\)/);
   assert.match(rule, /background:\s*rgba\(2, 6, 18, 0\.98\)/);
+});
+
+test("layout tokens and the .bleed utility keep full-width bands with a max-width content area", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  assert.match(css, /--container-max:\s*94rem/);
+  assert.match(css, /--gutter:\s*max\(var\(--pad\), calc\(\(100vw - var\(--container-max\)\) \/ 2\)\)/);
+  assert.match(css, /\n\.bleed \{[^}]*margin-inline:\s*calc\(-1 \* var\(--gutter\)\)[^}]*padding-inline:\s*var\(--gutter\)/);
+  assert.match(css, /\n\.footer \{[^}]*padding-block/);
+  assert.ok(!/\n\.footer \{[^}]*margin-inline/.test(css), "footer gets its bleed from the utility");
+  const footer = readFileSync(new URL("../src/Footer.jsx", import.meta.url), "utf8");
+  assert.match(footer, /className="footer bleed"/);
 });

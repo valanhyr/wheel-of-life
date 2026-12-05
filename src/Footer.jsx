@@ -14,7 +14,7 @@ export function FooterView({ status, content }) {
   if (status !== "ready" || !content) return <footer className="footer footer--minimal" aria-label="Pie de página" />;
   const { brand, social, links, resources, legal, copyright } = content;
   return (
-    <footer className="footer" aria-label="Pie de página">
+    <footer className="footer bleed" aria-label="Pie de página">
       <div className="footer__grid">
         <div className="footer__col footer__brand">
           <p className="footer__title">{brand.title}</p>
