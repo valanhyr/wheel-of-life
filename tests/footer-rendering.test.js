@@ -82,7 +82,6 @@ test("layout tokens and the .bleed utility keep full-width bands with a max-widt
 test("vertical list spacing does not offset the social icons", async () => {
   const { readFileSync } = await import("node:fs");
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
-  assert.match(css, /\.footer__col li \+ li\s*\{[^}]*\}/);
   assert.ok(!/\n\.footer__col li \+ li\s*\{/.test(css), "li spacing must not apply to the horizontal social list");
   assert.match(css, /\.footer__col ul:not\(\.footer__social\) li \+ li/);
 });
