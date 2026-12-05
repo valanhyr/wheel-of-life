@@ -85,3 +85,13 @@ test("vertical list spacing does not offset the social icons", async () => {
   assert.ok(!/\n\.footer__col li \+ li\s*\{/.test(css), "li spacing must not apply to the horizontal social list");
   assert.match(css, /\.footer__col ul:not\(\.footer__social\) li \+ li/);
 });
+
+test("footer content is centered on mobile only", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  const block = css.match(/@media \(max-width: 639px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(block, /\.footer__grid[^}]*text-align:\s*center/);
+  assert.match(block, /\.footer__social[^}]*justify-content:\s*center/);
+  assert.match(block, /\.footer__subtitle[^}]*margin-inline:\s*auto/);
+  assert.match(block, /\.footer__legal[^}]*justify-content:\s*center/);
+});
