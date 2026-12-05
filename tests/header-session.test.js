@@ -71,7 +71,7 @@ async function withApp(fetchImpl, check, beforeRender = () => {}) {
   beforeRender(window);
   const original = new Map();
   const globals = { window, document: window.document, navigator: window.navigator, IS_REACT_ACT_ENVIRONMENT: true,
-    fetch: fetchImpl };
+    fetch: (url, options) => (url === "/assets/footer.json" ? Promise.resolve(new Response(null, { status: 404 })) : fetchImpl(url, options)) };
   for (const [key, value] of Object.entries(globals)) {
     original.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });

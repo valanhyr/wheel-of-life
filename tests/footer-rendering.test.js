@@ -47,3 +47,15 @@ test("empty arrays omit their column", () => withFooter((render) => {
   assert.ok(!html.includes("Contacto"));
   assert.ok(!html.includes("Recursos"));
 }));
+
+test("App mounts Footer and the stylesheet defines the 3/2/1 column breakpoints", async () => {
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  assert.match(app, /import \{ Footer \} from "\.\/Footer"/);
+  assert.match(app, /<Footer \/>/);
+  assert.match(css, /\.footer__grid\s*\{[^}]*grid-template-columns/);
+  assert.match(css, /@media \(min-width: 640px\)[^{]*\{\s*\.footer__grid/);
+  assert.match(css, /@media \(min-width: 1024px\)[^{]*\{\s*\.footer__grid/);
+  assert.match(css, /\.footer a:focus-visible/);
+});

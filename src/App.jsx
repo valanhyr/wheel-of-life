@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "./AppHeader";
+import { Footer } from "./Footer";
 import { Welcome } from "./Welcome";
 import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
@@ -727,6 +728,7 @@ export default function App({ initialSession = { status: "checking" } }) {
         </div>
       </main>
       }
+      <Footer />
     </div>
   );
 }
