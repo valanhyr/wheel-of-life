@@ -226,16 +226,15 @@ test("the sticky wheel can account for the actual header height", async () => {
   });
 });
 
-test("the account menu stays inside the viewport on narrow screens", async () => {
+test("the account menu lives inside the mobile drawer on narrow screens", async () => {
   await withApp(async () => Response.json({ user: { id: "user-1", email: "ana@example.com" } }), async ({ window, document, click }) => {
     const style = document.createElement("style");
     style.textContent = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
     document.head.append(style);
     await click(document.querySelector(".account__toggle"));
     const menu = window.getComputedStyle(document.querySelector(".account__menu"));
-    assert.equal(menu.position, "fixed");
-    assert.notEqual(menu.left, "auto");
-    assert.notEqual(menu.right, "auto");
+    assert.equal(menu.position, "static");
+    assert.equal(window.getComputedStyle(document.querySelector("#app-nav")).position, "fixed");
   }, (window) => window.happyDOM.setWindowSize({ width: 390, height: 844 }));
 });
 

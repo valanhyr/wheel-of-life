@@ -7,6 +7,8 @@ export function displayName(email) {
 
 export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onReset, onLogin, onLogout, onRetry, onHeightChange }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const navToggleRef = useRef(null);
   const headerRef = useRef(null);
   const accountRef = useRef(null);
   const accountButtonRef = useRef(null);
@@ -39,6 +41,22 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setNavOpen(false);
+      navToggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [navOpen]);
+
+  function handleNavClick(event) {
+    const target = event.target.closest?.("button, a");
+    if (target && !target.classList.contains("account__toggle")) setNavOpen(false);
+  }
+
   function handleAccountKeyDown(event) {
     if (event.key === "Escape" && menuOpen) {
       setMenuOpen(false);
@@ -54,7 +72,11 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
         <h1 className="app__title">Rueda de la Vida</h1>
         <p className="app__subtitle">Medir · Comparar · Priorizar · Actuar</p>
       </div>
-      <nav className="app__header-actions" aria-label="Acciones principales">
+      <button type="button" className="app__menu-toggle" ref={navToggleRef} aria-controls="app-nav" aria-expanded={navOpen} aria-label={navOpen ? "Cerrar menú" : "Abrir menú"} onClick={() => setNavOpen((open) => !open)}>
+        <span className="app__menu-icon" aria-hidden="true" />
+      </button>
+      {navOpen && <div className="app__backdrop" onClick={() => setNavOpen(false)} />}
+      <nav id="app-nav" className={`app__header-actions${navOpen ? " is-open" : ""}`} aria-label="Acciones principales" onClick={handleNavClick}>
         {signedIn && hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
         {signedIn && <button type="button" className="header-link" onClick={onExport}>Exportar progreso</button>}
         {signedIn && <button type="button" className="header-link" onClick={onImport}>Importar progreso</button>}

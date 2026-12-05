@@ -1776,3 +1776,68 @@ ul {
   .footer__legal { justify-content: center; text-align: center; }
   .footer__legal ul { justify-content: center; }
 }
+
+/* ------------------------------------------------- mobile header drawer -- */
+
+.app__menu-toggle {
+  display: none;
+  position: relative;
+  z-index: 50;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.app__menu-toggle:focus-visible { outline: 2px solid #a5f3fc; outline-offset: 2px; }
+.app__menu-icon, .app__menu-icon::before, .app__menu-icon::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  transition: transform .2s ease, background-color .2s ease;
+}
+.app__menu-icon { position: relative; }
+.app__menu-icon::before, .app__menu-icon::after { content: ""; position: absolute; left: 0; }
+.app__menu-icon::before { top: -.4rem; }
+.app__menu-icon::after { top: .4rem; }
+.app__menu-toggle[aria-expanded="true"] .app__menu-icon { background: transparent; }
+.app__menu-toggle[aria-expanded="true"] .app__menu-icon::before { transform: translateY(.4rem) rotate(45deg); }
+.app__menu-toggle[aria-expanded="true"] .app__menu-icon::after { transform: translateY(-.4rem) rotate(-45deg); }
+
+@media (max-width: 39.99em) {
+  .app__menu-toggle { display: inline-grid; }
+  .app__backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(2, 6, 18, 0.65); }
+  .app__header-actions {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    width: min(20rem, 85vw);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: .25rem;
+    padding: 4.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: #050b1f;
+    border-left: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  .app__header-actions.is-open { transform: none; visibility: visible; transition: transform .25s ease; }
+  .app__header-actions .header-link, .app__header-actions .header-login, .app__header-actions .account__toggle { padding: .75rem .5rem; text-align: left; font-size: .95rem; }
+  .app__header-actions .account__menu { position: static; max-width: none; margin-top: .5rem; }
+}
+
+@media (max-width: 39.99em) and (prefers-reduced-motion: reduce) {
+  .app__header-actions, .app__header-actions.is-open { transition: none; }
+}
