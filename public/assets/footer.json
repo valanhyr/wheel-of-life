@@ -1,0 +1,29 @@
+{
+  "brand": {
+    "title": "Rueda de la Vida",
+    "subtitle": "Medir, comparar, priorizar y actuar"
+  },
+  "social": [
+    { "id": "instagram", "label": "Instagram", "url": "https://www.instagram.com/" },
+    { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/" },
+    { "id": "youtube", "label": "YouTube", "url": "https://www.youtube.com/" }
+  ],
+  "links": [
+    { "label": "Rueda de la vida", "url": "/" },
+    { "label": "Contacto", "url": "/contacto" }
+  ],
+  "resources": {
+    "disclosure": "Como afiliados de Amazon, podemos recibir una comisión por compras que cumplan los requisitos.",
+    "items": [
+      { "label": "Hábitos atómicos", "url": "https://www.amazon.es/dp/8408279475" },
+      { "label": "El poder del ahora", "url": "https://www.amazon.es/dp/8484452476" },
+      { "label": "Los 7 hábitos de la gente altamente efectiva", "url": "https://www.amazon.es/dp/8449339782" }
+    ]
+  },
+  "legal": [
+    { "label": "Cookies", "url": "/cookies" },
+    { "label": "Privacidad", "url": "/privacidad" },
+    { "label": "Aviso legal", "url": "/aviso-legal" }
+  ],
+  "copyright": "© 2026 Rueda de la Vida"
+}
