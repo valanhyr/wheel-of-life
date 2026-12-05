@@ -1736,7 +1736,7 @@ ul {
 @media (min-width: 640px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .footer ul { list-style: none; margin: 0; padding: 0; }
-.footer__col li + li { margin-top: .5rem; }
+.footer__col ul:not(.footer__social) li + li { margin-top: .5rem; }
 .footer__title { color: var(--text); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
 .footer__subtitle { margin-top: .35rem; line-height: 1.5; max-width: 32ch; }
 .footer__heading { color: var(--text); font-size: 1rem; font-weight: 700; margin-bottom: .75rem; }
