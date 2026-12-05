@@ -59,3 +59,11 @@ test("App mounts Footer and the stylesheet defines the 3/2/1 column breakpoints"
   assert.match(css, /@media \(min-width: 1024px\)[^{]*\{\s*\.footer__grid/);
   assert.match(css, /\.footer a:focus-visible/);
 });
+
+test("footer is full-bleed with a darker background than the header", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  const rule = css.match(/\n\.footer \{([^}]*)\}/)[1];
+  assert.match(rule, /margin-inline:\s*calc\(-1 \* var\(--gutter\)\)/);
+  assert.match(rule, /background:\s*rgba\(2, 6, 18, 0\.98\)/);
+});
