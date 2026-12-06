@@ -249,7 +249,7 @@ button { font: inherit; cursor: pointer; }
 
 @media (min-width: 75em) {
   :root { --pad: 1.75rem; --gap: 2rem; }
-  .layout { padding-left: 17rem; grid-template-columns: 17rem minmax(0, 1fr); }
+  .layout { padding-left: 0; grid-template-columns: 1.3fr 1fr; }
 }
 
 /* ------------------------------------------------------------------ sección */
