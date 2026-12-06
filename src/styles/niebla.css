@@ -81,7 +81,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  padding-bottom: var(--pad);
+  padding-bottom: 0;
   background: var(--bg-0);
   color: var(--text);
   font: 400 1rem/var(--line) var(--font-body);
