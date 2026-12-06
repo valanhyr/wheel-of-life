@@ -233,8 +233,16 @@ button { font: inherit; cursor: pointer; }
     "stack";
 }
 
-.layout__wheel { grid-area: wheel; width: 100%; min-height: 0; overflow: hidden; }
+.layout__wheel { grid-area: wheel; width: 100%; min-height: 0; overflow: hidden; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .layout__stack { grid-area: stack; width: 100%; min-height: 0; }
+
+@media (max-width: 63.99em) {
+  .layout.is-focus .layout__wheel {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 
 /* Escritorio amplio: rail lateral de áreas + rueda + contenido */
 @media (min-width: 48em) {
@@ -441,11 +449,11 @@ button { font: inherit; cursor: pointer; }
   margin: 0.25rem auto 0;
   overflow: visible;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--niebla-panel2) 70%, var(--niebla-bg));
+  background-image: none;
+  background-color: color-mix(in srgb, var(--niebla-panel2) 70%, var(--niebla-bg));
   border: 1px solid var(--niebla-line);
   box-shadow: var(--shadow);
   aspect-ratio: 1;
-  max-height: calc(100dvh - var(--app-header-height, 0px) - var(--gap) * 2);
 }
 
 .wheel svg {
