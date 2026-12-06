@@ -508,6 +508,12 @@ button { font: inherit; cursor: pointer; }
   outline-offset: 3px;
 }
 
+.wheel__ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
 /* ------------------------------------------------------------------ ranking */
 
 .ranking { margin-top: var(--gap); }

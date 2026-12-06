@@ -65,6 +65,21 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
             <stop offset="100%" stopColor="var(--accent-1)" stopOpacity="0.08" />
           </linearGradient>
         </defs>
+        {Array.from({ length: 5 }, (_, i) => {
+          const r = ((i + 1) / 5) * MAX_R;
+          return (
+            <circle
+              key={`ring-${i}`}
+              className="wheel__ring"
+              cx={CENTER}
+              cy={CENTER}
+              r={r}
+              fill="none"
+              stroke="var(--line)"
+              strokeWidth="0.5"
+            />
+          );
+        })}
         <g className="wheel__sectors">
           {areas.map((area, a) => (
             <path
