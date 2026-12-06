@@ -468,6 +468,13 @@ export default function App({ initialSession = { status: "checking" } }) {
   const sessionRequest = useRef(null);
   const logoutInProgress = useRef(false);
 
+  /* Bypass de solo desarrollo: ?dev-auth=1 salta el login real y entra como usuario dev.
+     Opcional: ?dev-area=salud&dev-step=quiz para abrir directo la vista de preguntas de un área. */
+  const devSearch = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const devAuth = import.meta.env.DEV && devSearch.get("dev-auth") === "1";
+  const devArea = devSearch.get("dev-area");
+  const devStep = devSearch.get("dev-step");
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("login") !== "denied") return;
@@ -480,6 +487,10 @@ export default function App({ initialSession = { status: "checking" } }) {
   useEffect(() => {
     function refresh() {
       if (logoutInProgress.current) return;
+      if (devAuth) {
+        setSession({ status: "authenticated", user: { id: "dev-user", email: "dev@local" } });
+        return;
+      }
       sessionRequest.current?.abort();
       const controller = new AbortController();
       sessionRequest.current = controller;
@@ -499,6 +510,24 @@ export default function App({ initialSession = { status: "checking" } }) {
       sessionRequest.current?.abort();
     };
   }, [sessionAttempt]);
+
+  /* Navegación directa de desarrollo: si se pide dev-area y dev-step, se abre el área y paso solicitados. */
+  useEffect(() => {
+    if (!devAuth || !devArea || session.status !== "authenticated") return;
+    const idx = areas.findIndex((a) => a.id === devArea);
+    if (idx === -1) return;
+    setActiveIndex(idx);
+    if (devStep === "quiz") {
+      setSectionFlow("questions");
+      const areaQuestions = questions.filter((q) => q.areaId === areas[idx].id);
+      const firstOpen = areaQuestions.findIndex((q) => answers[q.id] === undefined);
+      setQIndex(firstOpen === -1 ? 0 : firstOpen);
+    } else if (devStep === "result") {
+      setSectionFlow("summary");
+    } else {
+      setSectionFlow("intro");
+    }
+  }, [devAuth, devArea, devStep, session.status, answers]);
 
   const scores = useMemo(() => areaScores(answers), [answers]);
 
