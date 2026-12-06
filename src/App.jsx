@@ -72,6 +72,8 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
               d={petalPath(a, 16 + (MAX_R - 16) * Math.max(0, Math.min(10, selfEval[a] ?? 0)) / 10)}
               className={`wheel__petal${scores[a] == null ? " is-pending" : ""}${activeIndex === a ? " is-active" : ""}`}
               fill={colorFor(a)}
+              stroke="var(--bg-0)"
+              strokeWidth="1"
               style={{ animationDelay: `${a * 60}ms` }}
               onClick={() => onSelect(a)}
             />

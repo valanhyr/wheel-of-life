@@ -15,7 +15,7 @@ test("Niebla exposes reusable tokens, mobile-first layouts and accessible states
   for (const primitive of [".ui-panel", ".ui-inset", ".ui-button"]) assert.ok(css.includes(primitive), primitive);
   assert.match(css, /@media \(min-width: 48em\)/);
   assert.match(css, /@media \(min-width: 75em\)/);
-  assert.match(css, /grid-template-areas:\s*"head"\s*"wheel"\s*"stack"/);
+  assert.match(css, /grid-template-areas:\s*"wheel"\s*"stack"/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
