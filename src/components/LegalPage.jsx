@@ -6,7 +6,7 @@ export function LegalPage({ slug }) {
 
   if (!page) {
     return (
-      <article className="ui-panel legal-page">
+      <article className="ui-section legal-page">
         <h1 className="ui-text">Página no encontrada</h1>
         <p className="ui-subtitle">La página legal solicitada no existe.</p>
       </article>
@@ -14,7 +14,7 @@ export function LegalPage({ slug }) {
   }
 
   return (
-    <article className="ui-panel legal-page">
+    <article className="ui-section legal-page">
       <h1 className="ui-text">{page.title}</h1>
       <p className="ui-subtitle">{page.intro}</p>
       <p className="legal-page__date"><strong>Entrada en vigor:</strong> {page.effectiveDate}</p>

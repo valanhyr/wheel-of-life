@@ -47,7 +47,7 @@ export function ContactForm() {
   }, [form]);
 
   return (
-    <article className="ui-panel contact-form">
+    <article className="ui-section contact-form">
       {status === "success" && (
         <div className="contact-form__message contact-form__message--success" role="status" aria-live="polite">
           {serverMessage}

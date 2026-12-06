@@ -672,11 +672,20 @@ button { font: inherit; cursor: pointer; }
 
 @media (min-width: 48em) { .welcome { grid-template-columns: 1.1fr 0.9fr; } }
 
+/* ------------------------------------------------------------------ utilitaria de sección */
+
+.ui-section {
+  max-width: 1500px;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+  margin-block-start: var(--gap);
+  margin-block-end: var(--gap);
+}
+
 /* ------------------------------------------------------------------ páginas legales */
 
 .legal-page {
   max-width: 48rem;
-  margin-inline: auto;
 }
 
 .legal-page__date {
@@ -714,7 +723,6 @@ button { font: inherit; cursor: pointer; }
 
 .contact-form {
   max-width: 32rem;
-  margin-inline: auto;
 }
 
 .contact-form__field {
