@@ -23,38 +23,28 @@ const MAX_R = 44;
 const TOTAL = areas.length;
 const LocalQuestionEditor = import.meta.env.DEV ? React.lazy(() => import("./QuestionEditor")) : null;
 
-const colorFor = (i) => areas[i].color;
+const colorFor = (i) => `var(--area-${areas[i].id})`;
+const areaColor = (area) => `var(--area-${area.id})`;
 const round1 = (n) => Math.round(n * 10) / 10;
 
 function polar(cx, cy, r, angle) {
   return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
 }
 
-function sectorPath(aspectIndex, ring) {
-  const rOuter = (ring / RINGS) * MAX_R;
-  const rInner = ((ring - 1) / RINGS) * MAX_R;
-  const start = (aspectIndex / TOTAL) * Math.PI * 2 - Math.PI / 2;
-  const end = ((aspectIndex + 1) / TOTAL) * Math.PI * 2 - Math.PI / 2;
-  const [x1, y1] = polar(CENTER, CENTER, rInner, start);
-  const [x2, y2] = polar(CENTER, CENTER, rOuter, start);
-  const [x3, y3] = polar(CENTER, CENTER, rOuter, end);
-  const [x4, y4] = polar(CENTER, CENTER, rInner, end);
-  return `M ${x1} ${y1} L ${x2} ${y2} A ${rOuter} ${rOuter} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rInner} ${rInner} 0 0 0 ${x1} ${y1} Z`;
+function petalPath(index, radius) {
+  const start = (index / TOTAL) * Math.PI * 2 - Math.PI / 2 + 0.045;
+  const end = ((index + 1) / TOTAL) * Math.PI * 2 - Math.PI / 2 - 0.045;
+  const inner = 14;
+  const [x1, y1] = polar(CENTER, CENTER, inner, start);
+  const [x2, y2] = polar(CENTER, CENTER, radius, start);
+  const [x3, y3] = polar(CENTER, CENTER, radius, end);
+  const [x4, y4] = polar(CENTER, CENTER, inner, end);
+  return `M ${x1} ${y1} L ${x2} ${y2} A ${radius} ${radius} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${inner} ${inner} 0 0 0 ${x1} ${y1} Z`;
 }
 
 /* ------------------------------------------------------------------ wheel */
 
 export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection }) {
-  const sectors = useMemo(() => {
-    const out = [];
-    for (let ring = RINGS; ring >= 1; ring--) {
-      for (let a = 0; a < TOTAL; a++) {
-        out.push({ key: `${a}-${ring}`, a, ring, d: sectorPath(a, ring) });
-      }
-    }
-    return out;
-  }, []);
-
   const answeredAreas = scores.filter((s) => s != null).length;
 
   const overlay = useMemo(() => {
@@ -70,37 +60,35 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
     <div className="wheel">
       <svg viewBox={`0 0 ${VIEW} ${VIEW}`} role="img" aria-label="Rueda de la vida">
         <defs>
-          <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="60%" stopColor="rgba(109,40,217,0)" />
-            <stop offset="100%" stopColor="rgba(6,182,212,0.18)" />
-          </radialGradient>
           <linearGradient id="overlayFill" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="var(--accent-1)" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="var(--accent-1)" stopOpacity="0.08" />
           </linearGradient>
         </defs>
-
-        <circle cx={CENTER} cy={CENTER} r={MAX_R + 6} fill="url(#wheelGlow)" />
-
         <g className="wheel__sectors">
-          {sectors.map(({ key, a, ring, d }) => (
+          {areas.map((area, a) => (
             <path
-              key={key}
-              d={d}
-              className={`wheel__sector${activeIndex === a ? " is-active" : ""}`}
-              fill={selfEval[a] >= ring ? colorFor(a) : "rgba(255,255,255,0.035)"}
-              style={{ transitionDelay: `${ring * 12}ms` }}
+              key={area.id}
+              d={petalPath(a, 16 + (MAX_R - 16) * Math.max(0, Math.min(10, selfEval[a] ?? 0)) / 10)}
+              className={`wheel__petal${scores[a] == null ? " is-pending" : ""}${activeIndex === a ? " is-active" : ""}`}
+              fill={colorFor(a)}
+              style={{ animationDelay: `${a * 60}ms` }}
               onClick={() => onSelect(a)}
             />
           ))}
         </g>
+        <circle className="wheel__hub" cx={CENTER} cy={CENTER} r="12" />
+        <text className="wheel__hub-value" x={CENTER} y={CENTER - 1} textAnchor="middle">
+          {answeredAreas ? round1(scores.reduce((sum, score) => sum + (score ?? 0), 0) / answeredAreas).toString().replace(".", ",") : "—"}
+        </text>
+        <text className="wheel__hub-caption" x={CENTER} y={CENTER + 5} textAnchor="middle">MEDIA</text>
 
         {answeredAreas > 0 && (
           <g className="wheel__overlay">
-            <path d={overlay.d} fill="url(#overlayFill)" stroke="rgba(255,255,255,0.55)" strokeWidth="0.6" />
+            <path d={overlay.d} fill="url(#overlayFill)" stroke="var(--accent-1)" strokeWidth="0.5" />
             {overlay.pts.map(([x, y], a) =>
               scores[a] == null ? null : (
-                <circle key={a} cx={x} cy={y} r="1.4" fill={colorFor(a)} stroke="rgba(255,255,255,0.7)" strokeWidth="0.35" />
+                <circle key={a} cx={x} cy={y} r="1.4" fill={colorFor(a)} stroke="var(--bg-0)" strokeWidth="0.35" />
               )
             )}
           </g>
@@ -141,7 +129,7 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
 
 function Section({ id, title, summary, meter, open, onOpen, children }) {
   return (
-    <section className={`section${open ? " is-open" : " is-compact"}`} aria-label={title}>
+    <section className={`section ui-panel${open ? " is-open" : " is-compact"}`} aria-label={title}>
       <h2 className="section__head">
         <button type="button" className="section__toggle" aria-expanded={open} aria-controls={`${id}-body`} onClick={onOpen}>
           <span className="section__text">
@@ -204,7 +192,7 @@ const AREA_STEPS = [
 
 export function SectionStepper({ area, step, complete, onStep }) {
   return (
-    <nav className="stepper" aria-label={`Pasos de ${area.name}`} style={{ "--aspect-color": area.color }}>
+    <nav className="stepper" aria-label={`Pasos de ${area.name}`} style={{ "--aspect-color": areaColor(area) }}>
       <span className="stepper__area">{area.name}</span>
       <ol className="stepper__list">
         {AREA_STEPS.map((item, i) => {
@@ -237,7 +225,7 @@ export function Quiz({ qIndex, setQIndex, answers, onAnswer, onDone, areaIndex }
   const options = optionsFor(current);
 
   return (
-    <article className="question" key={current.id} style={{ "--aspect-color": area.color }}>
+    <article className="question" key={current.id} style={{ "--aspect-color": areaColor(area) }}>
       <p className="question__meta">
         <span className="question__badge">{area.name}</span>
         <span>{current.dimension}</span>
@@ -293,7 +281,7 @@ export function Quiz({ qIndex, setQIndex, answers, onAnswer, onDone, areaIndex }
 
 export function SectionIntro({ area, onStart }) {
   return (
-    <article className="section-intro" style={{ "--aspect-color": area.color }}>
+    <article className="section-intro" style={{ "--aspect-color": areaColor(area) }}>
       <p className="section-intro__eyebrow">Comenzar cuestionario</p>
       <h3 className="section-intro__title">{area.fullName}</h3>
       <p className="section-intro__desc">{area.desc}</p>
@@ -339,7 +327,7 @@ export function SectionIntro({ area, onStart }) {
 
 export function SectionSelfEval({ area, value, onChange, onStart }) {
   return (
-    <article className="section-selfeval" style={{ "--aspect-color": area.color }}>
+    <article className="section-selfeval" style={{ "--aspect-color": areaColor(area) }}>
       <h3 className="section-selfeval__title">Tu percepción de {area.name}</h3>
       <p className="section-selfeval__desc">
         Antes de responder las preguntas, puntúa de 0 a 10 cómo crees que está este área actualmente.
@@ -367,7 +355,7 @@ export function SectionSummary({ area, score, perception, onBack, answers }) {
   const result = detailedResult(area.id, answers, perception);
 
   return (
-    <article className="section-summary" style={{ "--aspect-color": area.color }}>
+    <article className="section-summary" style={{ "--aspect-color": areaColor(area) }}>
       <h3 className="section-summary__title">Resultado de {area.name}</h3>
       <AreaDetail result={result} areaName={area.name} />
       {area.id === "finanzas" && result.complete && <FinanceRecommendations result={result} answers={answers} />}
@@ -447,7 +435,7 @@ export function PriorityRanking({ selfEval, scores }) {
       ) : (
         <ol className="ranking__list">
           {ranked.map((row, i) => (
-            <li key={row.area.id} className="ranking__item" style={{ "--aspect-color": row.area.color }}>
+            <li key={row.area.id} className="ranking__item" style={{ "--aspect-color": areaColor(row.area) }}>
               <span className="ranking__position" aria-hidden="true">{i + 1}</span>
               <span className="ranking__name">{row.area.name}</span>
               <span className={`dot dot--${row.level.tone}`} title={row.level.label} aria-label={row.level.label} />
