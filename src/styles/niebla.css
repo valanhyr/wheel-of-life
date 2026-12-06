@@ -750,8 +750,7 @@ button { font: inherit; cursor: pointer; }
   color: var(--text);
 }
 
-.contact-form__field input,
-.contact-form__field textarea {
+.contact-form__field input {
   width: 100%;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--line);
@@ -760,6 +759,21 @@ button { font: inherit; cursor: pointer; }
   color: var(--text);
   font: inherit;
   font-size: 0.95rem;
+}
+
+.contact-form__field textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 7.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
 }
 
 .contact-form__field input:focus-visible,

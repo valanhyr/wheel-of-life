@@ -76,7 +76,7 @@ export function ContactForm() {
         </div>
         <div className="contact-form__field">
           <label htmlFor="message">Mensaje</label>
-          <textarea id="message" name="message" value={form.message} onChange={handleChange} required={errors.message ? undefined : false} aria-invalid={errors.message ? "true" : "false"} />
+          <textarea id="message" name="message" value={form.message} onChange={handleChange} required={errors.message ? undefined : false} aria-invalid={errors.message ? "true" : "false"} rows="5" />
           {errors.message && <span className="contact-form__error">Escribe un mensaje de al menos 10 caracteres.</span>}
         </div>
         <div className="contact-form__field contact-form__field--checkbox">
