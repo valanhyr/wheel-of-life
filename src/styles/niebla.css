@@ -515,8 +515,8 @@ button { font: inherit; cursor: pointer; }
 
 .wheel__ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--text-muted) 45%, transparent);
-  stroke-width: 1;
+  stroke: var(--line);
+  stroke-width: 0.5;
 }
 
 /* ------------------------------------------------------------------ ranking */
