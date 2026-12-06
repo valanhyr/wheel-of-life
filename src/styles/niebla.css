@@ -498,6 +498,11 @@ button { font: inherit; cursor: pointer; }
   dominant-baseline: middle;
 }
 
+.wheel__label.is-active {
+  fill: var(--text);
+  font-weight: 700;
+}
+
 .wheel__overlay path {
   transition: d 450ms var(--ease);
 }
@@ -510,9 +515,8 @@ button { font: inherit; cursor: pointer; }
 
 .wheel__ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  stroke: color-mix(in srgb, var(--text-muted) 45%, transparent);
   stroke-width: 1;
-  stroke-dasharray: 4 4;
 }
 
 /* ------------------------------------------------------------------ ranking */

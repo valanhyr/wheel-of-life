@@ -65,20 +65,6 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
             <stop offset="100%" stopColor="var(--accent-1)" stopOpacity="0.08" />
           </linearGradient>
         </defs>
-        <g className="wheel__sectors">
-          {areas.map((area, a) => (
-            <path
-              key={area.id}
-              d={petalPath(a, 16 + (MAX_R - 16) * Math.max(0, Math.min(10, selfEval[a] ?? 0)) / 10)}
-              className={`wheel__petal${scores[a] == null ? " is-pending" : ""}${activeIndex === a ? " is-active" : ""}`}
-              fill={colorFor(a)}
-              stroke="var(--bg-0)"
-              strokeWidth="1"
-              style={{ animationDelay: `${a * 60}ms` }}
-              onClick={() => onSelect(a)}
-            />
-          ))}
-        </g>
         {Array.from({ length: 5 }, (_, i) => {
           const r = ((i + 1) / 5) * MAX_R;
           return (
@@ -89,11 +75,25 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
               cy={CENTER}
               r={r}
               fill="none"
-              stroke="color-mix(in srgb, var(--text-muted) 35%, transparent)"
+              stroke="color-mix(in srgb, var(--text-muted) 45%, transparent)"
               strokeWidth="1"
             />
           );
         })}
+        <g className="wheel__sectors">
+          {areas.map((area, a) => (
+            <path
+              key={area.id}
+              d={petalPath(a, 16 + (MAX_R - 16) * Math.max(0, Math.min(10, selfEval[a] ?? 0)) / 10)}
+              className={`wheel__petal${scores[a] == null ? " is-pending" : ""}${activeIndex === a ? " is-active" : ""}`}
+              fill={colorFor(a)}
+              stroke="color-mix(in srgb, var(--bg-0) 85%, var(--text-muted) 10%)"
+              strokeWidth="0.5"
+              style={{ animationDelay: `${a * 60}ms` }}
+              onClick={() => onSelect(a)}
+            />
+          ))}
+        </g>
         <circle className="wheel__hub" cx={CENTER} cy={CENTER} r="12" />
         <text className="wheel__hub-value" x={CENTER} y={CENTER - 1} textAnchor="middle">
           {answeredAreas ? round1(scores.reduce((sum, score) => sum + (score ?? 0), 0) / answeredAreas).toString().replace(".", ",") : "—"}
