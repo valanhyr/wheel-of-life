@@ -722,7 +722,14 @@ button { font: inherit; cursor: pointer; }
 /* ------------------------------------------------------------------ formulario de contacto */
 
 .contact-form {
-  max-width: 32rem;
+  width: 100%;
+}
+
+@media (min-width: 48em) {
+  .contact-form {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
 }
 
 .contact-form__field {
