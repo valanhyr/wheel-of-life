@@ -672,6 +672,131 @@ button { font: inherit; cursor: pointer; }
 
 @media (min-width: 48em) { .welcome { grid-template-columns: 1.1fr 0.9fr; } }
 
+/* ------------------------------------------------------------------ páginas legales */
+
+.legal-page {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.legal-page__date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+
+.legal-page__sections {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.legal-page__section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.legal-page__heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.legal-page__section p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ formulario de contacto */
+
+.contact-form {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.contact-form__field {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.contact-form__field--checkbox {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.contact-form__field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.contact-form__field input,
+.contact-form__field textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.contact-form__field input:focus-visible,
+.contact-form__field textarea:focus-visible {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 2px;
+}
+
+.contact-form__field input[aria-invalid="true"],
+.contact-form__field textarea[aria-invalid="true"] {
+  border-color: #f0706a;
+}
+
+.contact-form__error {
+  font-size: 0.8rem;
+  color: #f0706a;
+}
+
+.contact-form__field--checkbox label {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.contact-form__field--checkbox a {
+  color: var(--accent-1);
+  text-decoration: underline;
+}
+
+.contact-form__message {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.contact-form__message--success {
+  background: rgba(76, 195, 138, 0.1);
+  color: #4cc38a;
+  border: 1px solid rgba(76, 195, 138, 0.3);
+}
+
+.contact-form__message--error {
+  background: rgba(240, 112, 106, 0.1);
+  color: #f0706a;
+  border: 1px solid rgba(240, 112, 106, 0.3);
+}
+
+.contact-form button {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+}
+
 /* ------------------------------------------------------------------ instrucciones */
 
 .instructions { display: grid; gap: 0.75rem; }

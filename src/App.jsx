@@ -5,6 +5,8 @@ import { Welcome } from "./Welcome";
 import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
 import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.js";
+import { LegalPage } from "./components/LegalPage";
+import { ContactForm } from "./components/ContactForm";
 import {
   areas,
   questions,
@@ -674,6 +676,12 @@ export default function App({ initialSession = { status: "checking" } }) {
   const areaStep = sectionFlow === "questions" ? "quiz" : sectionFlow === "summary" ? "result" : "initial";
   const signedIn = session.status === "authenticated";
 
+  /* Rutas de páginas públicas: legales y contacto */
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const isLegalRoute = ["/cookies", "/privacidad", "/aviso-legal"].includes(pathname);
+  const isContactRoute = pathname === "/contacto";
+  const legalSlug = isLegalRoute ? pathname.slice(1) : null;
+
   function handleBackToWheel() {
     setSectionFlow(null);
     setActiveIndex(null);
@@ -710,7 +718,7 @@ export default function App({ initialSession = { status: "checking" } }) {
         <p role="status" aria-live="polite">{transferStatus}</p>
       </div>}
 
-      {session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />
