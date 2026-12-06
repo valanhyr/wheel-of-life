@@ -81,7 +81,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  padding-bottom: calc(var(--gap) * 2);
+  padding-bottom: var(--pad);
   background: var(--bg-0);
   color: var(--text);
   font: 400 1rem/var(--line) var(--font-body);
@@ -89,6 +89,7 @@ body {
   letter-spacing: var(--tracking);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -232,8 +233,8 @@ button { font: inherit; cursor: pointer; }
     "stack";
 }
 
-.layout__wheel { grid-area: wheel; width: 100%; }
-.layout__stack { grid-area: stack; width: 100%; }
+.layout__wheel { grid-area: wheel; width: 100%; min-height: 0; }
+.layout__stack { grid-area: stack; width: 100%; min-height: 0; overflow-y: auto; }
 
 /* Escritorio amplio: rail lateral de áreas + rueda + contenido */
 @media (min-width: 48em) {
