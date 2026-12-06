@@ -232,8 +232,8 @@ button { font: inherit; cursor: pointer; }
     "stack";
 }
 
-.layout__wheel { grid-area: wheel; }
-.layout__stack { grid-area: stack; }
+.layout__wheel { grid-area: wheel; width: 100%; }
+.layout__stack { grid-area: stack; width: 100%; }
 
 /* Escritorio amplio: rail lateral de áreas + rueda + contenido */
 @media (min-width: 48em) {
@@ -296,7 +296,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 .section__body { animation: section-in var(--normal) both; }
-.section__inner { padding: 0 var(--pad) var(--pad); }
+.section__inner { width: 100%; padding: 0 var(--pad) var(--pad); }
 
 @keyframes section-in {
   from { opacity: 0; transform: translateY(-8px); }
@@ -312,6 +312,7 @@ button { font: inherit; cursor: pointer; }
 /* ------------------------------------------------------------------ pregunta y escala */
 
 .question {
+  width: 100%;
   display: grid;
   gap: 0.9rem;
 }
@@ -434,6 +435,7 @@ button { font: inherit; cursor: pointer; }
 .wheel {
   width: 100%;
   max-width: 34rem;
+  min-width: 20rem;
   display: block;
   margin: 0.25rem auto 0;
   overflow: visible;
@@ -441,9 +443,15 @@ button { font: inherit; cursor: pointer; }
   background: var(--niebla-panel2);
   border: 1px solid var(--niebla-line);
   box-shadow: var(--shadow);
+  aspect-ratio: 1;
 }
 
-.wheel svg { width: 100%; height: 100%; overflow: visible; }
+.wheel svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
 
 .wheel__petal {
   transform-box: fill-box;
