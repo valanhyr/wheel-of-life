@@ -441,7 +441,7 @@ button { font: inherit; cursor: pointer; }
   margin: 0.25rem auto 0;
   overflow: visible;
   border-radius: 50%;
-  background: var(--niebla-panel2);
+  background: color-mix(in srgb, var(--niebla-panel2) 70%, var(--niebla-bg));
   border: 1px solid var(--niebla-line);
   box-shadow: var(--shadow);
   aspect-ratio: 1;
