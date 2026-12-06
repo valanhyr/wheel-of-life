@@ -247,6 +247,34 @@ button { font: inherit; cursor: pointer; }
     background: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    position: static;
+    top: auto;
+    max-height: none;
+    padding-block: 0.4rem;
+    margin-bottom: calc(var(--gap) * -0.35);
+    box-shadow: var(--shadow);
+  }
+
+  .layout.is-focus .wheel {
+    max-width: 34rem;
+    padding: 0.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .layout.is-focus .wheel svg {
+    overflow: visible;
+  }
+
+  .layout.is-focus .wheel__label {
+    opacity: 1;
+  }
+
+  .layout.is-focus .wheel:hover {
+    transform: none;
+  }
+
+  .layout.is-focus .ranking {
+    display: block;
   }
 }
 
