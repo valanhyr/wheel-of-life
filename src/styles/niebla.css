@@ -78,10 +78,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html { height: 100%; }
 body {
   margin: 0;
-  min-height: 100dvh;
-  padding-bottom: 0;
+  min-height: 100%;
   background: var(--bg-0);
   color: var(--text);
   font: 400 1rem/var(--line) var(--font-body);
@@ -90,6 +90,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -185,29 +186,23 @@ button { font: inherit; cursor: pointer; }
 .app {
   width: 100%;
   min-height: 100dvh;
-  padding: var(--pad) var(--gutter);
-  padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
 }
 
 .app__header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem 1.5rem;
   flex-wrap: wrap;
-  margin: calc(-1 * var(--pad)) calc(-1 * var(--gutter)) 0;
   padding: 0.8rem var(--pad);
   background: linear-gradient(145deg, var(--surface-strong), var(--panel));
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 
 .app__brand { display: flex; align-items: center; gap: 0.75rem; }
@@ -234,6 +229,14 @@ button { font: inherit; cursor: pointer; }
     "stack";
   flex: 1;
   min-height: 0;
+  padding: var(--pad) var(--gutter);
+  padding-top: 0;
+}
+
+@media (max-width: 63.99em) {
+  .layout {
+    grid-template-rows: auto 1fr;
+  }
 }
 
 .layout__wheel { grid-area: wheel; width: 100%; min-height: 0; overflow: hidden; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -689,9 +692,9 @@ button { font: inherit; cursor: pointer; }
 
 @media (max-width: 39.99em) {
   .app__menu-toggle { display: inline-grid; }
-  .app__backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(42, 42, 46, 0.65); }
+  .app__backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(42, 42, 46, 0.65); }
   .app__header-actions {
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
     width: min(20rem, 85vw); flex-direction: column; flex-wrap: nowrap; align-items: stretch;
     gap: 0.25rem; padding: 4.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
     overflow-y: auto; background: var(--bg-0); border-left: 1px solid var(--line);
