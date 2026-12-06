@@ -161,20 +161,28 @@ export function WheelInstructions() {
       </p>
       <ol className="instructions__steps">
         <li>
-          <strong>Elige un área en la rueda.</strong> Pulsa su nombre —Salud, Emocional, Relaciones, Familia,
-          Trabajo, Finanzas, Crecimiento u Ocio— para abrir su cuestionario.
+          <span className="instructions__step-body">
+            <strong>Elige un área en la rueda.</strong> Pulsa su nombre —Salud, Emocional, Relaciones, Familia,
+            Trabajo, Finanzas, Crecimiento u Ocio— para abrir su cuestionario.
+          </span>
         </li>
         <li>
-          <strong>Puntúa tu percepción (0–10).</strong> Antes de las preguntas, marca cómo crees que está esa área
-          hoy; después se compara con el resultado.
+          <span className="instructions__step-body">
+            <strong>Puntúa tu percepción (0–10).</strong> Antes de las preguntas, marca cómo crees que está esa área
+            hoy; después se compara con el resultado.
+          </span>
         </li>
         <li>
-          <strong>Responde sus 28 preguntas.</strong> 22 puntuables, 1 de prioridad y 4 de contexto. Las de contexto
-          no puntúan: matizan la lectura.
+          <span className="instructions__step-body">
+            <strong>Responde sus 28 preguntas.</strong> 22 puntuables, 1 de prioridad y 4 de contexto. Las de contexto
+            no puntúan: matizan la lectura.
+          </span>
         </li>
         <li>
-          <strong>Lee el resultado del área.</strong> Verás percepción frente a resultado, la brecha, tus cuatro
-          dimensiones, las señales transversales y el primer foco. Puedes volver a cualquier paso cuando quieras.
+          <span className="instructions__step-body">
+            <strong>Lee el resultado del área.</strong> Verás percepción frente a resultado, la brecha, tus cuatro
+            dimensiones, las señales transversales y el primer foco. Puedes volver a cualquier paso cuando quieras.
+          </span>
         </li>
       </ol>
       <p className="instructions__note">

@@ -626,11 +626,13 @@ button { font: inherit; cursor: pointer; }
 .instructions__steps li { counter-increment: s; display: grid; grid-template-columns: 1.8rem 1fr; gap: 0.7rem; align-items: start; }
 .instructions__steps li::before {
   content: counter(s);
+  grid-column: 1;
   width: 1.6rem; height: 1.6rem;
   border-radius: 50%; display: grid; place-items: center;
   font: 700 0.78rem var(--font-display);
   background: var(--niebla-soft); color: var(--accent-1);
 }
+.instructions__step-body { grid-column: 2; }
 .instructions__note { padding: 0.65rem 0.75rem; border-radius: var(--radius-sm); border: 1px dashed var(--line); background: rgba(42, 42, 46, 0.03); }
 
 /* ------------------------------------------------------------------ encabezado app */
