@@ -1,6 +1,13 @@
-import catalog from "./finance-resources.json" with { type: "json" };
+import defaultCatalog from "./finance-resources.json" with { type: "json" };
 
-export const financeRoutes = catalog.routes;
+let catalog = defaultCatalog;
+/** Rutas del catálogo activo (enlace vivo: setFinanceCatalog lo sustituye). */
+export let financeRoutes = catalog.routes;
+
+export function setFinanceCatalog(next) {
+  catalog = next;
+  financeRoutes = next.routes;
+}
 
 export function resourcesForRoute(routeId, dismissedIds = []) {
   if (!financeRoutes.some(({ id }) => id === routeId)) return { tools: [], books: [] };

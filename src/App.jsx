@@ -6,6 +6,8 @@ import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
 import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.js";
 import { LegalPage } from "./components/LegalPage";
+import Frontdesk from "./components/Frontdesk.jsx";
+import { useCatalog } from "./data/use-catalog.js";
 import { ContactForm } from "./components/ContactForm";
 import {
   areas,
@@ -22,7 +24,6 @@ const RINGS = 10;
 const VIEW = 120;
 const CENTER = VIEW / 2;
 const MAX_R = 44;
-const TOTAL = areas.length;
 const LocalQuestionEditor = import.meta.env.DEV ? React.lazy(() => import("./QuestionEditor")) : null;
 
 const colorFor = (i) => `var(--area-${areas[i].id})`;
@@ -34,8 +35,8 @@ function polar(cx, cy, r, angle) {
 }
 
 function petalPath(index, radius) {
-  const start = (index / TOTAL) * Math.PI * 2 - Math.PI / 2 + 0.045;
-  const end = ((index + 1) / TOTAL) * Math.PI * 2 - Math.PI / 2 - 0.045;
+  const start = (index / areas.length) * Math.PI * 2 - Math.PI / 2 + 0.045;
+  const end = ((index + 1) / areas.length) * Math.PI * 2 - Math.PI / 2 - 0.045;
   const inner = 14;
   const [x1, y1] = polar(CENTER, CENTER, inner, start);
   const [x2, y2] = polar(CENTER, CENTER, radius, start);
@@ -52,7 +53,7 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
   const overlay = useMemo(() => {
     const pts = scores.map((v, a) => {
       const r = ((v ?? 0) / 10) * MAX_R;
-      const angle = ((a + 0.5) / TOTAL) * Math.PI * 2 - Math.PI / 2;
+      const angle = ((a + 0.5) / areas.length) * Math.PI * 2 - Math.PI / 2;
       return polar(CENTER, CENTER, r, angle);
     });
     return { pts, d: pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ") + " Z" };
@@ -115,7 +116,7 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
         )}
 
         {areas.map((area, a) => {
-          const angle = ((a + 0.5) / TOTAL) * Math.PI * 2 - Math.PI / 2;
+          const angle = ((a + 0.5) / areas.length) * Math.PI * 2 - Math.PI / 2;
           const [lx, ly] = polar(CENTER, CENTER, MAX_R + 10, angle);
           return (
             <text
@@ -480,7 +481,7 @@ export function PriorityRanking({ selfEval, scores }) {
 /* -------------------------------------------------------------------- app */
 
 export default function App({ initialSession = { status: "checking" } }) {
-  const [selfEval, setSelfEval] = useState(() => new Array(TOTAL).fill(5));
+  const [selfEval, setSelfEval] = useState(() => new Array(areas.length).fill(5));
   const [activeIndex, setActiveIndex] = useState(null);
   const [answers, setAnswers] = useState({});
   const [qIndex, setQIndex] = useState(0);
@@ -491,6 +492,11 @@ export default function App({ initialSession = { status: "checking" } }) {
   const [session, setSession] = useState(initialSession);
   const [loginDenied, setLoginDenied] = useState(false);
   const [sessionAttempt, setSessionAttempt] = useState(0);
+  const catalog = useCatalog(session.status === "authenticated");
+  useEffect(() => {
+    // El catálogo activo puede tener otro número de áreas: la autoevaluación vuelve a su valor inicial.
+    setSelfEval((current) => (current.length === areas.length ? current : new Array(areas.length).fill(5)));
+  }, [catalog.version]);
   const [headerHeight, setHeaderHeight] = useState(0);
   const fileInput = useRef(null);
   const sessionRequest = useRef(null);
@@ -680,6 +686,7 @@ export default function App({ initialSession = { status: "checking" } }) {
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const isLegalRoute = ["/cookies", "/privacidad", "/aviso-legal"].includes(pathname);
   const isContactRoute = pathname === "/contacto";
+  const isFrontdeskRoute = pathname === "/frontdesk";
   const legalSlug = isLegalRoute ? pathname.slice(1) : null;
 
   function handleBackToWheel() {
@@ -713,12 +720,13 @@ export default function App({ initialSession = { status: "checking" } }) {
         onHeightChange={setHeaderHeight}
       />
       <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
+      {signedIn && catalog.status === "fallback" && <p className="hint app__catalog-note" role="status">No se pudo cargar el catálogo en línea; se usa la copia local.</p>}
       {signedIn && <div className="app__transfer-note">
         <p>El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; esta página no guarda el progreso automáticamente.</p>
         <p role="status" aria-live="polite">{transferStatus}</p>
       </div>}
 
-      {isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" ? <p className="hint" role="status">Cargando cuestionario…</p> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />
