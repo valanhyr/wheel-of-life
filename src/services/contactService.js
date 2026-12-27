@@ -1,4 +1,7 @@
 const DEFAULT_ENDPOINT = "/api/v1/contacto";
+const ENV_CONTACT_ENDPOINT = typeof import.meta.env !== "undefined" && import.meta.env.VITE_CONTACT_API_URL
+  ? import.meta.env.VITE_CONTACT_API_URL
+  : null;
 
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -22,7 +25,7 @@ export function getContactValidationErrors(data) {
   return validateContactData(data);
 }
 
-export async function sendContactMessage(data, { fetchImpl = fetch, endpoint = DEFAULT_ENDPOINT } = {}) {
+export async function sendContactMessage(data, { fetchImpl = fetch, endpoint = ENV_CONTACT_ENDPOINT || DEFAULT_ENDPOINT } = {}) {
   const errors = validateContactData(data);
   if (errors.length > 0) {
     throw new Error(`Datos incompletos: ${errors.join(", ")}`);
