@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+  <title id="t">Rueda de la Vida — Progreso</title>
+  <circle cx="126.79" cy="35.33" r="9" fill="#cf6a45"/>
+  <circle cx="164.67" cy="73.21" r="10.9" fill="#7dbb9c"/>
+  <circle cx="164.67" cy="126.79" r="12.8" fill="#d98a70"/>
+  <circle cx="126.79" cy="164.67" r="14.7" fill="#a9bf72"/>
+  <circle cx="73.21" cy="164.67" r="16.6" fill="#2f9ab5"/>
+  <circle cx="35.33" cy="126.79" r="18.5" fill="#9bb3ff"/>
+  <circle cx="35.33" cy="73.21" r="20.4" fill="#dfc06c"/>
+  <circle cx="73.21" cy="35.33" r="22.3" fill="#b0c98a"/>
+  <path d="M76 101L93 118L126 82" fill="none" stroke="#7a8097" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

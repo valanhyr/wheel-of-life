@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+  <title id="t">Rueda de la Vida — Medidor</title>
+  <path d="M104.06 7.09A93 93 0 0 1 162.83 31.43L154.05 41.02A80 80 0 0 0 103.49 20.08Z" fill="#cf6a45"/>
+  <path d="M168.57 37.17A93 93 0 0 1 192.91 95.94L179.92 96.51A80 80 0 0 0 158.98 45.95Z" fill="#7dbb9c"/>
+  <path d="M192.91 104.06A93 93 0 0 1 168.57 162.83L158.98 154.05A80 80 0 0 0 179.92 103.49Z" fill="#d98a70"/>
+  <path d="M162.83 168.57A93 93 0 0 1 104.06 192.91L103.49 179.92A80 80 0 0 0 154.05 158.98Z" fill="#a9bf72"/>
+  <path d="M95.94 192.91A93 93 0 0 1 37.17 168.57L45.95 158.98A80 80 0 0 0 96.51 179.92Z" fill="#2f9ab5"/>
+  <path d="M31.43 162.83A93 93 0 0 1 7.09 104.06L20.08 103.49A80 80 0 0 0 41.02 154.05Z" fill="#9bb3ff"/>
+  <path d="M7.09 95.94A93 93 0 0 1 31.43 37.17L41.02 45.95A80 80 0 0 0 20.08 96.51Z" fill="#dfc06c"/>
+  <path d="M37.17 31.43A93 93 0 0 1 95.94 7.09L96.51 20.08A80 80 0 0 0 45.95 41.02Z" fill="#b0c98a"/>
+  <rect x="55" y="104" width="22" height="34" rx="6" fill="#7dbb9c"/>
+  <rect x="86" y="84" width="22" height="54" rx="6" fill="#2f9ab5"/>
+  <path d="M128 48L149 76H139V132A6 6 0 0 1 133 138H123A6 6 0 0 1 117 132V76H107Z" fill="#cf6a45" stroke="#cf6a45" stroke-width="3" stroke-linejoin="round"/>
+</svg>
