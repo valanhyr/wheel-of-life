@@ -8,6 +8,10 @@ import workRules from "./work-rules.json" with { type: "json" };
 import { additionalAreas } from "./additional-areas.js";
 
 export const { areas, questions, scales, thresholds } = data;
+export function questionsForTier(tier = "core", areaId) {
+  if (!["core", "extended"].includes(tier)) throw new Error("Nivel de cuestionario desconocido.");
+  return questions.filter((q) => (!areaId || q.areaId === areaId) && (tier === "extended" || q.tier === "core" && q.scored !== false));
+}
 export const { interpretation, priority: priorityRules, gapPrompts, animals, shed } = guidance;
 
 export const areaIndexById = Object.fromEntries(areas.map((a, i) => [a.id, i]));
@@ -57,8 +61,8 @@ export function optionsFor(question) {
 const round1 = (n) => Math.round(n * 10) / 10;
 
 /** Nota 0-10 por área; se publica al completar sus 22 preguntas puntuables. */
-export function areaScores(answers) {
-  return areas.map((area) => detailedResult(area.id, answers).score);
+export function areaScores(answers, tier = "extended") {
+  return areas.map((area) => detailedResult(area.id, answers, undefined, tier).score);
 }
 
 /**
@@ -184,7 +188,7 @@ const financePatternChecks = {
   security_weak_projection_weak: (d) => d.Seguridad < 6 && d.Proyección < 6,
 };
 
-export function financeResult(answers, perception) {
+export function financeResult(answers, perception, tier = "extended") {
   const notes = [];
   if (["no_siempre", "no"].includes(answers.FIN_CTX_01)) notes.push(financeRules.contextNotes[0]);
   if (answers.FIN_CTX_02 === "si_condicionan") notes.push(financeRules.contextNotes[1]);
@@ -193,7 +197,7 @@ export function financeResult(answers, perception) {
   return structuredResult(answers, perception, {
     areaId: "finanzas", areaName: "Finanzas", rules: financeRules, catalog: financeCatalog,
     patternChecks: financePatternChecks, patterns: financeCatalog.financial_patterns,
-    importanceId: "FIN_IMP_01", notes,
+    importanceId: "FIN_IMP_01", notes, tier,
   });
 }
 
@@ -207,7 +211,7 @@ const workPatternChecks = {
   conditions_good_satisfaction_weak: (d) => d.Condiciones >= 6 && d.Satisfacción < 6,
 };
 
-export function workResult(answers, perception) {
+export function workResult(answers, perception, tier = "extended") {
   const notes = [];
   if (["busqueda", "formacion", "pausa"].includes(answers.TRA_CTX_01)) notes.push(workRules.contextNotes[0]);
   if (["algo", "mucho"].includes(answers.TRA_CTX_02)) notes.push(workRules.contextNotes[1]);
@@ -216,13 +220,13 @@ export function workResult(answers, perception) {
   return structuredResult(answers, perception, {
     areaId: "trabajo", areaName: "Trabajo", rules: workRules, catalog: workCatalog,
     patternChecks: workPatternChecks, patterns: workCatalog.work_patterns,
-    importanceId: "TRA_IMP_01", notes,
+    importanceId: "TRA_IMP_01", notes, tier,
   });
 }
 
-export function detailedResult(areaId, answers, perception) {
-  if (areaId === "finanzas") return financeResult(answers, perception);
-  if (areaId === "trabajo") return workResult(answers, perception);
+export function detailedResult(areaId, answers, perception, tier = "extended") {
+  if (areaId === "finanzas") return financeResult(answers, perception, tier);
+  if (areaId === "trabajo") return workResult(answers, perception, tier);
   const config = additionalAreas[areaId];
   if (!config) return null;
   const { prefix, rules } = config;
@@ -244,7 +248,7 @@ export function detailedResult(areaId, answers, perception) {
   };
   return structuredResult(answers, perception, {
     ...config, areaId, patternChecks, notes,
-    importanceId: `${prefix}_IMP_01`,
+    importanceId: `${prefix}_IMP_01`, tier,
   });
 }
 
@@ -253,18 +257,19 @@ function addConcern(notes, questionId, answers) {
   if (concern && concern.value !== "ninguna") notes.push(`Tu preocupación principal: ${concern.label.toLowerCase()}.`);
 }
 
-function structuredResult(answers, perception, { areaId, areaName, rules, catalog, patternChecks, patterns, importanceId, notes }) {
-  const own = questions.filter((q) => q.areaId === areaId && q.scored !== false);
+function structuredResult(answers, perception, { areaId, areaName, rules, catalog, patternChecks, patterns, importanceId, notes, tier }) {
+  const own = questionsForTier(tier, areaId).filter((q) => q.scored !== false);
   const scored = own.map((q) => ({ q, score: scoreAnswer(q, answers[q.id]) })).filter((r) => r.score != null);
   const dimensions = Object.entries(rules.dimensions).map(([name, rule]) => {
     const rows = scored.filter((r) => rule.question_ids.includes(r.q.id));
     const score = weightedMean(rows.map((r) => ({ score: r.score, weight: r.q.dimensionWeight ?? 1 })));
-    const complete = rows.length === rule.question_ids.length;
+    const total = own.filter((q) => rule.question_ids.includes(q.id)).length;
+    const complete = rows.length === total;
     const band = catalogBand(catalog, score);
-    return { name, score, complete, answered: rows.length, total: rule.question_ids.length, band,
+    return { name, score, complete, answered: rows.length, total, band,
       text: complete ? catalog.dimension_results[name][band.id] : null };
   });
-  const complete = scored.length === own.length;
+  const complete = scored.length === own.length && dimensions.every((d) => d.complete);
   // Publish an area score only when all its dimensions have complete evidence.
   const score = complete ? weightedMean(dimensions.map((d) => ({ score: d.score, weight: rules.dimensionWeights[d.name] }))) : null;
   const band = catalogBand(catalog, score);
@@ -285,6 +290,6 @@ function structuredResult(answers, perception, { areaId, areaName, rules, catalo
     perceptionText: catalog.perception_results.find((p) => p.id === perceptionId)?.text,
     factorNote: catalog.transversal_note,
     importance: answers[importanceId],
-    contextComplete: questions.filter((q) => q.areaId === areaId && q.scored === false).every((q) => optionsFor(q).some((option) => option.value === answers[q.id])),
+    contextComplete: tier === "core" || questions.filter((q) => q.areaId === areaId && q.scored === false).every((q) => optionsFor(q).some((option) => option.value === answers[q.id])),
   };
 }
