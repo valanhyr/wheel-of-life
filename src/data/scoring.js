@@ -13,6 +13,8 @@ export let gapPrompts;
 export let animals;
 export let shed;
 export let areaIndexById;
+/** Versión del catálogo de la API que está activa (null con la copia empaquetada). */
+export let catalogVersionId = null;
 
 let responseScales;
 let guidance;
@@ -34,6 +36,7 @@ export function setCatalog(catalog) {
   results = catalog.results;
   patterns = catalog.patterns;
   areaIndexById = Object.fromEntries(areas.map((a, i) => [a.id, i]));
+  catalogVersionId = catalog.versionId ?? null;
   setFinanceCatalog(catalog.finance);
 }
 

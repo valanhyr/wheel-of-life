@@ -25,6 +25,7 @@ import { additionalAreas } from "./additional-areas.js";
 const extras = Object.entries(additionalAreas);
 
 export const bundledCatalog = {
+  versionId: null,
   document: data,
   responseScales,
   guidance,
@@ -115,6 +116,7 @@ export function catalogFromApi(dto) {
   const textsFor = (prefix) => Object.fromEntries(Object.entries(texts).filter(([key]) => key.startsWith(`${prefix}.`)).map(([key, text]) => [key.slice(prefix.length + 1), text]));
 
   return {
+    versionId: dto.version.id,
     document: { areas, questions, scales: {}, thresholds: dto.thresholds },
     responseScales: dto.scales,
     guidance: {

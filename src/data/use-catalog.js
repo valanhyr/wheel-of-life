@@ -8,7 +8,7 @@ import { setCatalog } from "./scoring.js";
  * catálogo nuevo, para que la interfaz recalcule lo que depende de él.
  */
 export function useCatalog(enabled) {
-  const [state, setState] = useState({ status: "idle", version: 0 });
+  const [state, setState] = useState({ status: "idle", version: 0, catalogId: null });
 
   useEffect(() => {
     if (!enabled) {
@@ -22,7 +22,7 @@ export function useCatalog(enabled) {
         if (controller.signal.aborted) return;
         if (catalog) {
           setCatalog(catalog);
-          setState((current) => ({ status: "ready", version: current.version + 1 }));
+          setState((current) => ({ status: "ready", version: current.version + 1, catalogId: catalog.versionId }));
         } else {
           setState((current) => ({ ...current, status: "fallback" }));
         }

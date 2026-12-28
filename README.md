@@ -91,4 +91,5 @@ Tras iniciar sesión, la web pide `GET /api/v1/catalog` y usa el catálogo **pub
 
 - `src/data/catalog-bundle.js`: `bundledCatalog` (copia empaquetada) y `catalogFromApi` (adapta la respuesta de la API; los tests comprueban que da exactamente los mismos resultados que los JSON).
 - `src/data/scoring.js`: `setCatalog(catalog)` sustituye el catálogo activo; sus exports son enlaces vivos.
+- Con sesión y catálogo de la API, el progreso se **guarda en tu cuenta mientras respondes** (`/api/v1/evaluations`): se retoma la evaluación en curso, "Mis evaluaciones" muestra el historial, "Nueva evaluación" empieza otra y "Finalizar evaluación" la cierra (solo lectura). Si se usa la copia local del catálogo, el progreso no se guarda en la cuenta. Exportar e importar siguen como copia de seguridad.
 - El archivo de progreso exportado pasa a la **versión 2** (id de la pregunta en lugar de `uid`); los de la versión 1 se siguen importando.
