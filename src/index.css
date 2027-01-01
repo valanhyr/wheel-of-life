@@ -1844,3 +1844,89 @@ ul {
 @media (max-width: 39.99em) and (prefers-reduced-motion: reduce) {
   .app__header-actions, .app__header-actions.is-open { transition: none; }
 }
+
+/* Frontdesk: edición del catálogo. El tema activo es claro (niebla.css): fondos claros con texto oscuro. */
+article.frontdesk {
+  --ff-ink: var(--niebla-ink, #2a2a2e);
+  --ff-muted: var(--niebla-muted, #5c5c62);
+  --ff-accent: var(--niebla-accent, #5a5f73);
+  --ff-field: var(--niebla-hi, #ffffff);
+  --ff-line: color-mix(in srgb, var(--ff-ink) 22%, transparent);
+  --ff-soft: color-mix(in srgb, var(--ff-accent) 14%, transparent);
+  --ff-head: color-mix(in srgb, var(--ff-accent) 9%, #ffffff);
+  display: grid; gap: 1rem; color: var(--ff-ink); color-scheme: light;
+  /* .ui-section usa margin-inline:auto dentro de un flex en columna: sin ancho propio se encoge y se centra. */
+  width: 100%; box-sizing: border-box;
+}
+article.frontdesk .editor__help, article.frontdesk .frontdesk__count, article.frontdesk .editor__eyebrow { color: var(--ff-muted); }
+
+/* Controles: fondo claro y texto oscuro, con borde visible */
+article.frontdesk input[type="text"], article.frontdesk input[type="number"], article.frontdesk input[type="search"],
+article.frontdesk select, article.frontdesk textarea {
+  background: var(--ff-field); color: var(--ff-ink); border: 1px solid var(--ff-line); border-radius: 8px;
+  padding: .4rem .55rem; font: inherit; font-size: .85rem; box-shadow: none;
+}
+article.frontdesk select option { background: var(--ff-field); color: var(--ff-ink); }
+article.frontdesk input::placeholder, article.frontdesk textarea::placeholder { color: var(--ff-muted); }
+article.frontdesk input:disabled, article.frontdesk select:disabled, article.frontdesk textarea:disabled { opacity: .65; cursor: not-allowed; }
+article.frontdesk input:focus-visible, article.frontdesk select:focus-visible, article.frontdesk textarea:focus-visible,
+article.frontdesk summary:focus-visible, article.frontdesk .frontdesk__sort:focus-visible, article.frontdesk .frontdesk__link:focus-visible {
+  outline: 2px solid var(--ff-accent); outline-offset: 2px;
+}
+article.frontdesk input[type="checkbox"] { accent-color: var(--ff-accent); width: 1rem; height: 1rem; }
+article.frontdesk .btn--ghost { border: 1px solid var(--ff-line); color: var(--ff-ink); background: transparent; }
+article.frontdesk .btn--ghost:hover { background: var(--ff-soft); }
+article.frontdesk .btn--ghost.is-active { border-color: var(--ff-accent); background: var(--ff-soft); }
+
+.frontdesk__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.frontdesk__version { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--ff-muted); }
+.frontdesk__badge { padding: .25rem .6rem; border: 1px solid var(--ff-line); border-radius: 999px; color: var(--ff-muted); font-size: .8rem; }
+.frontdesk__modes { display: inline-flex; gap: .25rem; }
+
+.frontdesk__layout { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1.25rem; align-items: start; justify-items: start; }
+.frontdesk__layout > .frontdesk__main { justify-self: stretch; }
+@media (max-width: 800px) { .frontdesk__layout { grid-template-columns: 1fr; } }
+.frontdesk__nav { display: grid; gap: .5rem; position: sticky; top: calc(var(--app-header-height, 0px) + 1rem); }
+.frontdesk__nav summary { cursor: pointer; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ff-muted); padding: .35rem 0; }
+.frontdesk__link { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: var(--radius-sm); padding: .4rem .6rem; color: var(--ff-ink); cursor: pointer; font: inherit; font-size: .9rem; }
+.frontdesk__link:hover { background: var(--ff-soft); }
+.frontdesk__link.is-active { background: var(--ff-soft); box-shadow: inset 3px 0 0 var(--ff-accent); font-weight: 600; }
+.frontdesk__link:disabled { opacity: .5; cursor: not-allowed; }
+
+.frontdesk__main { display: grid; gap: .9rem; min-width: 0; }
+.frontdesk__filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.frontdesk__filters input[type="search"] { min-width: 14rem; }
+.frontdesk__count { font-size: .8rem; margin-left: auto; }
+.frontdesk__bulk, .frontdesk__pending { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .8rem; border: 1px solid var(--ff-accent); border-radius: var(--radius-sm); background: var(--ff-soft); color: var(--ff-ink); }
+
+.frontdesk__columns { position: relative; }
+.frontdesk__columns summary { cursor: pointer; padding: .4rem .7rem; border: 1px solid var(--ff-line); border-radius: 8px; font-size: .85rem; list-style: none; background: var(--ff-field); color: var(--ff-ink); }
+.frontdesk__columns-list { position: absolute; z-index: 5; margin-top: .3rem; min-width: 14rem; max-height: 18rem; overflow: auto; display: grid; gap: .35rem; padding: .7rem; background: var(--ff-field); color: var(--ff-ink); border: 1px solid var(--ff-line); border-radius: var(--radius-sm); box-shadow: var(--niebla-shadow, 0 12px 30px rgba(0, 0, 0, .15)); }
+.frontdesk__columns-list label { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+
+.frontdesk__table-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--ff-line); border-radius: var(--radius-sm); background: var(--ff-field); }
+.frontdesk__table { border-collapse: collapse; width: 100%; font-size: .85rem; color: var(--ff-ink); }
+.frontdesk__table th, .frontdesk__table td { padding: .45rem .7rem; border-bottom: 1px solid var(--ff-line); text-align: left; vertical-align: top; max-width: 28rem; overflow-wrap: anywhere; }
+.frontdesk__table th { position: sticky; top: 0; z-index: 1; background: var(--ff-head); color: var(--ff-ink); font-weight: 600; white-space: nowrap; }
+.frontdesk__table tbody tr:hover { background: var(--ff-soft); }
+.frontdesk__table tr.is-inactive td { opacity: .55; }
+.frontdesk__table td.is-pending { background: var(--ff-soft); box-shadow: inset 0 0 0 1px var(--ff-accent); }
+.frontdesk__table td input[type="text"], .frontdesk__table td input[type="number"], .frontdesk__table td select { width: 100%; min-width: 6rem; }
+.frontdesk__actions { display: flex; gap: .3rem; white-space: nowrap; }
+.frontdesk__sort { all: unset; cursor: pointer; display: inline-flex; gap: .25rem; align-items: center; color: inherit; font-weight: 600; white-space: nowrap; }
+.frontdesk__sort:hover { text-decoration: underline; text-underline-offset: .2rem; }
+
+.frontdesk__form { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--ff-line); border-radius: var(--radius-sm); background: var(--ff-field); }
+.frontdesk__field { display: grid; gap: .25rem; }
+.frontdesk__field label { color: var(--ff-muted); font-size: .8rem; }
+.frontdesk__field textarea, .frontdesk__field input[type="text"], .frontdesk__field input[type="number"], .frontdesk__field select { width: 100%; }
+/* Historial de evaluaciones y estado del guardado (tema claro: variables de niebla.css) */
+.history { display: grid; gap: 1rem; }
+.history__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.history__item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.history__status, .history__current { display: inline-block; margin-left: .6rem; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .75rem; color: var(--text-muted); }
+.history__status.is-done { border-color: var(--accent-1); color: var(--accent-1); }
+.history__current { background: var(--surface-strong); color: var(--text); }
+.history__progress { margin: .25rem 0 0; color: var(--text-muted); font-size: .85rem; }
+.save-status { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0; color: var(--text-muted); font-size: .85rem; }
+.save-status p { margin: 0; }

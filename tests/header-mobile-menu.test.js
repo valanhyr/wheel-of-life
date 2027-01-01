@@ -40,7 +40,7 @@ test("hamburger opens the drawer; Escape, backdrop and choosing an action close 
   const root = createRoot(container);
   let resets = 0;
   try {
-    await React.act(async () => { root.render(React.createElement(AppHeader, { session, onReset() { resets += 1; } })); });
+    await React.act(async () => { root.render(React.createElement(AppHeader, { session, onNew() { resets += 1; } })); });
     const toggle = () => document.querySelector(".app__menu-toggle");
     const nav = () => document.querySelector("#app-nav");
     const click = (element) => React.act(async () => { element.click(); });
@@ -61,7 +61,7 @@ test("hamburger opens the drawer; Escape, backdrop and choosing an action close 
     assert.ok(!nav().classList.contains("is-open"));
 
     await click(toggle());
-    const reset = [...nav().querySelectorAll("button")].find((b) => b.textContent.trim() === "Reiniciar");
+    const reset = [...nav().querySelectorAll("button")].find((b) => b.textContent.trim() === "Nueva evaluación");
     await click(reset);
     assert.equal(resets, 1);
     assert.ok(!nav().classList.contains("is-open"));

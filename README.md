@@ -77,3 +77,19 @@ Las respuestas permanecen en memoria durante la sesión. La navegación usa «Si
 ## Verificación
 
 `npm test` comprueba estructura, escalas, ponderación, contexto, factores, patrones, umbrales, respuestas incompletas e independencia entre áreas. También renderiza las 224 preguntas, los ocho detalles de resultado y los puntos de la rueda con ejemplos completos y parciales. `npm run build` verifica la compilación de producción.
+
+## Frontdesk (edición del catálogo)
+
+`/frontdesk` es un editor tipo CMS del catálogo: modo Visualizar (tabla de solo texto, con orden por columna y menú para elegir qué columnas ver) y modo Editar, menú por categorías, selector de versión (borrador editable, publicada y archivadas en solo lectura), búsqueda y filtros por área y estado, desplegables para las referencias, edición en línea con guardado en bloque, acciones sobre varias filas (ocultar, mostrar, asignar un valor) y publicación. Nunca se borra: se oculta. Consume `/api/v1/admin/catalog/draft` de `wol-api`.
+
+- **Local:** añade `LOCAL_ADMIN="true"` a `wol-api/.dev.vars` (con `APP_ORIGIN` en `http://127.0.0.1:5173`), arranca el Worker y `npm run local`, y abre `http://127.0.0.1:5173/frontdesk`. No hace falta iniciar sesión ni configurar Google.
+- **Cloudflare (dev/prod):** la API exige una sesión con rol de administrador. Sin sesión la página ofrece iniciar sesión con Google; con una cuenta que no es administradora muestra un aviso de permisos. Para dar el rol, ver `scripts/make-admin.sql` en `wol-api`.
+
+## Catálogo desde la API
+
+Tras iniciar sesión, la web pide `GET /api/v1/catalog` y usa el catálogo **publicado** en la base de datos (áreas, preguntas, escalas, reglas, textos de resultado, acciones y recursos de finanzas). Lo que se edita y publica en `/frontdesk` se ve en la web al recargar. Mientras carga muestra "Cargando cuestionario…"; si la API no responde se usa la copia empaquetada de `src/data/*.json` y se avisa de ello. Esos JSON también son la base de los tests y de la importación inicial (`scripts/seed-catalog.mjs` en `wol-api`), y `QuestionEditor` (solo en desarrollo) sigue editando únicamente esos archivos.
+
+- `src/data/catalog-bundle.js`: `bundledCatalog` (copia empaquetada) y `catalogFromApi` (adapta la respuesta de la API; los tests comprueban que da exactamente los mismos resultados que los JSON).
+- `src/data/scoring.js`: `setCatalog(catalog)` sustituye el catálogo activo; sus exports son enlaces vivos.
+- Con sesión y catálogo de la API, el progreso se **guarda en tu cuenta mientras respondes** (`/api/v1/evaluations`): se retoma la evaluación en curso, "Mis evaluaciones" muestra el historial, "Nueva evaluación" empieza otra y "Finalizar evaluación" la cierra (solo lectura). Si se usa la copia local del catálogo, el progreso no se guarda en la cuenta. Exportar e importar siguen como copia de seguridad.
+- El archivo de progreso exportado pasa a la **versión 2** (id de la pregunta en lugar de `uid`); los de la versión 1 se siguen importando.

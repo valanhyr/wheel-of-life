@@ -5,7 +5,7 @@ export function displayName(email) {
   return email.slice(0, email.indexOf("@"));
 }
 
-export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onReset, onLogin, onLogout, onRetry, onHeightChange }) {
+export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onHistory, onNew, onLogin, onLogout, onRetry, onHeightChange }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const navToggleRef = useRef(null);
@@ -81,9 +81,10 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
       {navOpen && <div className="app__backdrop" onClick={() => setNavOpen(false)} />}
       <nav id="app-nav" className={`app__header-actions${navOpen ? " is-open" : ""}`} aria-label="Acciones principales" onClick={handleNavClick}>
         {signedIn && hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
+        {signedIn && <button type="button" className="header-link" onClick={onHistory}>Mis evaluaciones</button>}
+        {signedIn && !showEditor && <button type="button" className="header-link" onClick={onNew}>Nueva evaluación</button>}
         {signedIn && <button type="button" className="header-link" onClick={onExport}>Exportar progreso</button>}
         {signedIn && <button type="button" className="header-link" onClick={onImport}>Importar progreso</button>}
-        {signedIn && !showEditor && <button type="button" className="header-link" onClick={onReset}>Reiniciar</button>}
         {session.status === "checking" && <span className="account-status" role="status">Comprobando sesión…</span>}
         {session.status === "anonymous" && <a ref={loginRef} className="header-login" href="/api/v1/auth/google" onClick={onLogin}>Iniciar sesión</a>}
         {session.status === "error" && <span className="account-error" role="status">No se pudo consultar la sesión. <button type="button" className="header-link" onClick={onRetry}>Reintentar</button></span>}

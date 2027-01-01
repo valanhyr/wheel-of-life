@@ -50,7 +50,7 @@ test("anonymous visitors see the welcome page and none of the wheel", async () =
     assert.match(html, /href="\/api\/v1\/auth\/google"/);
     assert.doesNotMatch(html, /Ranking sugerido/);
     assert.doesNotMatch(html, /class="layout/);
-    assert.doesNotMatch(html, /Exportar progreso|Importar progreso|Reiniciar|Editar preguntas/);
+    assert.doesNotMatch(html, /Exportar progreso|Importar progreso|Reiniciar|Nueva evaluación|Mis evaluaciones|Editar preguntas/);
     assert.doesNotMatch(html, /no est\u00e1 cifrado/);
   });
 });

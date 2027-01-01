@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "./AppHeader";
 import { Footer } from "./Footer";
 import { Welcome } from "./Welcome";
@@ -6,6 +6,10 @@ import FinanceRecommendations from "./FinanceRecommendations";
 import { exportProgress, importProgress, MAX_PROGRESS_FILE_SIZE } from "./data/answer-transfer.js";
 import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.js";
 import { LegalPage } from "./components/LegalPage";
+import Frontdesk from "./components/Frontdesk.jsx";
+import { useCatalog } from "./data/use-catalog.js";
+import { useProgressSync } from "./data/use-progress-sync.js";
+import EvaluationHistory from "./components/EvaluationHistory.jsx";
 import { ContactForm } from "./components/ContactForm";
 import {
   areas,
@@ -22,7 +26,6 @@ const RINGS = 10;
 const VIEW = 120;
 const CENTER = VIEW / 2;
 const MAX_R = 44;
-const TOTAL = areas.length;
 const LocalQuestionEditor = import.meta.env.DEV ? React.lazy(() => import("./QuestionEditor")) : null;
 
 const colorFor = (i) => `var(--area-${areas[i].id})`;
@@ -34,8 +37,8 @@ function polar(cx, cy, r, angle) {
 }
 
 function petalPath(index, radius) {
-  const start = (index / TOTAL) * Math.PI * 2 - Math.PI / 2 + 0.045;
-  const end = ((index + 1) / TOTAL) * Math.PI * 2 - Math.PI / 2 - 0.045;
+  const start = (index / areas.length) * Math.PI * 2 - Math.PI / 2 + 0.045;
+  const end = ((index + 1) / areas.length) * Math.PI * 2 - Math.PI / 2 - 0.045;
   const inner = 14;
   const [x1, y1] = polar(CENTER, CENTER, inner, start);
   const [x2, y2] = polar(CENTER, CENTER, radius, start);
@@ -52,7 +55,7 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
   const overlay = useMemo(() => {
     const pts = scores.map((v, a) => {
       const r = ((v ?? 0) / 10) * MAX_R;
-      const angle = ((a + 0.5) / TOTAL) * Math.PI * 2 - Math.PI / 2;
+      const angle = ((a + 0.5) / areas.length) * Math.PI * 2 - Math.PI / 2;
       return polar(CENTER, CENTER, r, angle);
     });
     return { pts, d: pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ") + " Z" };
@@ -115,7 +118,7 @@ export function Wheel({ selfEval, scores, activeIndex, onSelect, onStartSection 
         )}
 
         {areas.map((area, a) => {
-          const angle = ((a + 0.5) / TOTAL) * Math.PI * 2 - Math.PI / 2;
+          const angle = ((a + 0.5) / areas.length) * Math.PI * 2 - Math.PI / 2;
           const [lx, ly] = polar(CENTER, CENTER, MAX_R + 10, angle);
           return (
             <text
@@ -479,8 +482,29 @@ export function PriorityRanking({ selfEval, scores }) {
 
 /* -------------------------------------------------------------------- app */
 
+/** Estado del guardado en la cuenta, aviso de solo lectura y botón para finalizar la evaluación. */
+function SaveStatus({ sync, canFinish, onFinish, onNew }) {
+  if (sync.status === "off" || sync.status === "loading") return null;
+  if (sync.readOnly) {
+    return (
+      <p className="save-status" role="status">
+        Estás viendo una evaluación finalizada: los cambios no se guardan.{" "}
+        <button type="button" className="header-link" onClick={onNew}>Nueva evaluación</button>
+      </p>
+    );
+  }
+  return (
+    <div className="save-status">
+      {sync.status === "error"
+        ? <p role="alert">No se pudo guardar tu progreso: {sync.error} <button type="button" className="header-link" onClick={sync.retry}>Reintentar</button></p>
+        : <p role="status" aria-live="polite">{sync.status === "saving" ? "Guardando…" : sync.status === "saved" ? "Progreso guardado" : "Los cambios se guardan automáticamente."}</p>}
+      {canFinish && <button type="button" className="btn btn--ghost" onClick={onFinish}>Finalizar evaluación</button>}
+    </div>
+  );
+}
+
 export default function App({ initialSession = { status: "checking" } }) {
-  const [selfEval, setSelfEval] = useState(() => new Array(TOTAL).fill(5));
+  const [selfEval, setSelfEval] = useState(() => new Array(areas.length).fill(5));
   const [activeIndex, setActiveIndex] = useState(null);
   const [answers, setAnswers] = useState({});
   const [qIndex, setQIndex] = useState(0);
@@ -491,6 +515,11 @@ export default function App({ initialSession = { status: "checking" } }) {
   const [session, setSession] = useState(initialSession);
   const [loginDenied, setLoginDenied] = useState(false);
   const [sessionAttempt, setSessionAttempt] = useState(0);
+  const catalog = useCatalog(session.status === "authenticated");
+  useEffect(() => {
+    // El catálogo activo puede tener otro número de áreas: la autoevaluación vuelve a su valor inicial.
+    setSelfEval((current) => (current.length === areas.length ? current : new Array(areas.length).fill(5)));
+  }, [catalog.version]);
   const [headerHeight, setHeaderHeight] = useState(0);
   const fileInput = useRef(null);
   const sessionRequest = useRef(null);
@@ -502,6 +531,20 @@ export default function App({ initialSession = { status: "checking" } }) {
   const devAuth = import.meta.env.DEV && devSearch.get("dev-auth") === "1";
   const devArea = devSearch.get("dev-area");
   const devStep = devSearch.get("dev-step");
+
+  const [showHistory, setShowHistory] = useState(false);
+  const restoreProgressState = useCallback(({ answers: restoredAnswers, selfEval: restoredSelfEval }) => {
+    setAnswers(restoredAnswers);
+    setSelfEval(restoredSelfEval);
+    setActiveIndex(null);
+    setSectionFlow(null);
+    setQIndex(0);
+    setOpenSection("quiz");
+  }, []);
+  // El progreso se guarda en la cuenta solo con sesión real y con el catálogo de la API (no con la copia empaquetada).
+  const syncEnabled = session.status === "authenticated" && !devAuth && catalog.status === "ready";
+  const sync = useProgressSync({ enabled: syncEnabled, catalogId: catalog.catalogId, answers, selfEval, apply: restoreProgressState });
+  const syncLoading = sync.status === "loading" || (syncEnabled && sync.status === "off");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -680,6 +723,7 @@ export default function App({ initialSession = { status: "checking" } }) {
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const isLegalRoute = ["/cookies", "/privacidad", "/aviso-legal"].includes(pathname);
   const isContactRoute = pathname === "/contacto";
+  const isFrontdeskRoute = pathname === "/frontdesk";
   const legalSlug = isLegalRoute ? pathname.slice(1) : null;
 
   function handleBackToWheel() {
@@ -697,6 +741,24 @@ export default function App({ initialSession = { status: "checking" } }) {
     setTransferStatus("");
   }
 
+  async function handleNew() {
+    setShowHistory(false);
+    setTransferStatus("");
+    if (sync.status === "off") { reset(); return; }
+    await sync.newEvaluation();
+  }
+
+  async function handleOpenEvaluation(id) {
+    await sync.openEvaluation(id);
+    setShowHistory(false);
+  }
+
+  function handleFinish() {
+    if (window.confirm("¿Finalizar la evaluación? Quedará guardada en tu historial y ya no podrás modificar sus respuestas.")) sync.complete();
+  }
+
+  const allAreasScored = scores.length > 0 && scores.every((score) => score != null);
+
   return (
     <div className="app" style={{ "--app-header-height": `${headerHeight}px` }}>
       <AppHeader
@@ -706,19 +768,24 @@ export default function App({ initialSession = { status: "checking" } }) {
         onEdit={() => setShowEditor(true)}
         onExport={handleExport}
         onImport={() => fileInput.current?.click()}
-        onReset={reset}
+        onHistory={() => setShowHistory(true)}
+        onNew={handleNew}
         onLogin={handleLogin}
         onLogout={handleLogout}
         onRetry={() => { setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
         onHeightChange={setHeaderHeight}
       />
       <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
+      {signedIn && catalog.status === "fallback" && <p className="hint app__catalog-note" role="status">No se pudo cargar el catálogo en línea; se usa la copia local.</p>}
       {signedIn && <div className="app__transfer-note">
-        <p>El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; esta página no guarda el progreso automáticamente.</p>
+        <p>{sync.status === "off"
+          ? "El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; en este momento el progreso no se guarda en tu cuenta."
+          : "Tu progreso se guarda en tu cuenta mientras respondes. El archivo JSON es una copia de seguridad: contiene tus respuestas y no está cifrado, guárdalo en un lugar privado."}</p>
         <p role="status" aria-live="polite">{transferStatus}</p>
+        <SaveStatus sync={sync} canFinish={allAreasScored} onFinish={handleFinish} onNew={handleNew} />
       </div>}
 
-      {isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />

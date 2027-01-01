@@ -1,20 +1,54 @@
-import data from "./questions.json" with { type: "json" };
-import guidance from "./actions.json" with { type: "json" };
-import responseScales from "./response-scales.json" with { type: "json" };
-import financeCatalog from "./finance-results.json" with { type: "json" };
-import financeRules from "./finance-rules.json" with { type: "json" };
-import workCatalog from "./work-results.json" with { type: "json" };
-import workRules from "./work-rules.json" with { type: "json" };
-import { additionalAreas } from "./additional-areas.js";
+import { bundledCatalog } from "./catalog-bundle.js";
+import { setFinanceCatalog } from "./finance-recommendations.js";
 
-export const { areas, questions, scales, thresholds } = data;
+// Catálogo activo. Los exports son enlaces vivos: setCatalog los sustituye y los módulos que los
+// importan ven el nuevo valor la próxima vez que los leen (no se calculan constantes al importar).
+export let areas;
+export let questions;
+export let scales;
+export let thresholds;
+export let interpretation;
+export let priorityRules;
+export let gapPrompts;
+export let animals;
+export let shed;
+export let areaIndexById;
+/** Versión del catálogo de la API que está activa (null con la copia empaquetada). */
+export let catalogVersionId = null;
+
+let responseScales;
+let guidance;
+let rules;
+let results;
+let patterns;
+
+/** Sustituye el catálogo activo (empaquetado o procedente de la API; ver catalog-bundle.js). */
+export function setCatalog(catalog) {
+  ({ areas, questions, scales, thresholds } = catalog.document);
+  interpretation = catalog.guidance.interpretation;
+  priorityRules = catalog.guidance.priority;
+  gapPrompts = catalog.guidance.gapPrompts;
+  animals = catalog.guidance.animals;
+  shed = catalog.guidance.shed;
+  guidance = catalog.guidance;
+  responseScales = catalog.responseScales;
+  rules = catalog.rules;
+  results = catalog.results;
+  patterns = catalog.patterns;
+  areaIndexById = Object.fromEntries(areas.map((a, i) => [a.id, i]));
+  catalogVersionId = catalog.versionId ?? null;
+  setFinanceCatalog(catalog.finance);
+}
+
+setCatalog(bundledCatalog);
+
+/** Preguntas de un nivel: "core" (Esencial, solo puntuables) o "extended" (banco completo del catálogo activo). */
 export function questionsForTier(tier = "core", areaId) {
   if (!["core", "extended"].includes(tier)) throw new Error("Nivel de cuestionario desconocido.");
   return questions.filter((q) => (!areaId || q.areaId === areaId) && (tier === "extended" || q.tier === "core" && q.scored !== false));
 }
-export const { interpretation, priority: priorityRules, gapPrompts, animals, shed } = guidance;
 
-export const areaIndexById = Object.fromEntries(areas.map((a, i) => [a.id, i]));
+const areaNameOf = (areaId) => areas[areaIndexById[areaId]]?.name;
 
 /**
  * Convierte una respuesta bruta a escala 0-10 aplicando polaridad.
@@ -60,7 +94,7 @@ export function optionsFor(question) {
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
-/** Nota 0-10 por área; se publica al completar sus 22 preguntas puntuables. */
+/** Nota 0-10 por área; se publica al completar las preguntas puntuables del nivel (22 en extended, 12 en core). */
 export function areaScores(answers, tier = "extended") {
   return areas.map((area) => detailedResult(area.id, answers, undefined, tier).score);
 }
@@ -156,18 +190,16 @@ export function guidanceFor(areaId, result) {
 }
 
 export function financeBand(score) {
-  return catalogBand(financeCatalog, score);
+  return areaBand("finanzas", score);
 }
 
 export function workBand(score) {
-  return catalogBand(workCatalog, score);
+  return areaBand("trabajo", score);
 }
 
 export function areaBand(areaId, score) {
-  if (areaId === "finanzas") return financeBand(score);
-  if (areaId === "trabajo") return workBand(score);
-  const config = additionalAreas[areaId];
-  return config ? catalogBand(config.catalog, score) : null;
+  const catalog = results[areaId];
+  return catalog ? catalogBand(catalog, score) : null;
 }
 
 function catalogBand(catalog, score) {
@@ -189,14 +221,16 @@ const financePatternChecks = {
 };
 
 export function financeResult(answers, perception, tier = "extended") {
+  if (!results.finanzas) return null;
+  const financeRules = rules.finanzas;
   const notes = [];
   if (["no_siempre", "no"].includes(answers.FIN_CTX_01)) notes.push(financeRules.contextNotes[0]);
   if (answers.FIN_CTX_02 === "si_condicionan") notes.push(financeRules.contextNotes[1]);
   if (["empeorado_algo", "empeorado_bastante"].includes(answers.FIN_CTX_03)) notes.push(financeRules.contextNotes[2]);
   addConcern(notes, "FIN_CTX_04", answers);
   return structuredResult(answers, perception, {
-    areaId: "finanzas", areaName: "Finanzas", rules: financeRules, catalog: financeCatalog,
-    patternChecks: financePatternChecks, patterns: financeCatalog.financial_patterns,
+    areaId: "finanzas", areaName: areaNameOf("finanzas"), rules: financeRules, catalog: results.finanzas,
+    patternChecks: financePatternChecks, patterns: patterns.finanzas,
     importanceId: "FIN_IMP_01", notes, tier,
   });
 }
@@ -212,14 +246,16 @@ const workPatternChecks = {
 };
 
 export function workResult(answers, perception, tier = "extended") {
+  if (!results.trabajo) return null;
+  const workRules = rules.trabajo;
   const notes = [];
   if (["busqueda", "formacion", "pausa"].includes(answers.TRA_CTX_01)) notes.push(workRules.contextNotes[0]);
   if (["algo", "mucho"].includes(answers.TRA_CTX_02)) notes.push(workRules.contextNotes[1]);
   if (["empeorado_algo", "empeorado_bastante"].includes(answers.TRA_CTX_03)) notes.push(workRules.contextNotes[2]);
   addConcern(notes, "TRA_CTX_04", answers);
   return structuredResult(answers, perception, {
-    areaId: "trabajo", areaName: "Trabajo", rules: workRules, catalog: workCatalog,
-    patternChecks: workPatternChecks, patterns: workCatalog.work_patterns,
+    areaId: "trabajo", areaName: areaNameOf("trabajo"), rules: workRules, catalog: results.trabajo,
+    patternChecks: workPatternChecks, patterns: patterns.trabajo,
     importanceId: "TRA_IMP_01", notes, tier,
   });
 }
@@ -227,18 +263,18 @@ export function workResult(answers, perception, tier = "extended") {
 export function detailedResult(areaId, answers, perception, tier = "extended") {
   if (areaId === "finanzas") return financeResult(answers, perception, tier);
   if (areaId === "trabajo") return workResult(answers, perception, tier);
-  const config = additionalAreas[areaId];
-  if (!config) return null;
-  const { prefix, rules } = config;
-  const notes = rules.contextRules
+  const areaRules = rules[areaId];
+  const catalog = results[areaId];
+  if (!areaRules || !catalog) return null;
+  const notes = (areaRules.contextRules ?? [])
     .filter((rule) => rule.values.includes(answers[rule.questionId]))
-    .map((rule) => rules.contextNotes[rule.noteIndex]);
-  addConcern(notes, `${prefix}_CTX_04`, answers);
+    .map((rule) => areaRules.contextNotes[rule.noteIndex]);
+  addConcern(notes, areaQuestionBySuffix(areaId, "_CTX_04")?.id, answers);
   // Only the explicit comparisons below are supported; catalog strings never run as code.
   const patternChecks = {
     all_low: (d) => Object.values(d).every((score) => score < 6),
     all_stable: (d) => Object.values(d).every((score) => score >= 7.5),
-    ...Object.fromEntries(rules.patternRules.map((rule) => [rule.id, (d) => rule.all.every((condition) => {
+    ...Object.fromEntries((areaRules.patternRules ?? []).map((rule) => [rule.id, (d) => rule.all.every((condition) => {
       const score = d[condition.dimension];
       if (score == null) return false;
       if (condition.operator === "gte") return score >= condition.value;
@@ -247,13 +283,15 @@ export function detailedResult(areaId, answers, perception, tier = "extended") {
     })])),
   };
   return structuredResult(answers, perception, {
-    ...config, areaId, patternChecks, notes,
-    importanceId: `${prefix}_IMP_01`, tier,
+    areaId, areaName: areaNameOf(areaId), rules: areaRules, catalog, patterns: patterns[areaId] ?? [], patternChecks, notes,
+    importanceId: areaQuestionBySuffix(areaId, "_IMP_01")?.id, tier,
   });
 }
 
+const areaQuestionBySuffix = (areaId, suffix) => questions.find((q) => q.areaId === areaId && q.id.endsWith(suffix));
+
 function addConcern(notes, questionId, answers) {
-  const concern = questions.find((q) => q.id === questionId).options.find((o) => o.value === answers[questionId]);
+  const concern = questions.find((q) => q.id === questionId)?.options?.find((o) => o.value === answers[questionId]);
   if (concern && concern.value !== "ninguna") notes.push(`Tu preocupación principal: ${concern.label.toLowerCase()}.`);
 }
 
@@ -264,7 +302,7 @@ function structuredResult(answers, perception, { areaId, areaName, rules, catalo
     const rows = scored.filter((r) => rule.question_ids.includes(r.q.id));
     const score = weightedMean(rows.map((r) => ({ score: r.score, weight: r.q.dimensionWeight ?? 1 })));
     const total = own.filter((q) => rule.question_ids.includes(q.id)).length;
-    const complete = rows.length === total;
+    const complete = total > 0 && rows.length === total;
     const band = catalogBand(catalog, score);
     return { name, score, complete, answered: rows.length, total, band,
       text: complete ? catalog.dimension_results[name][band.id] : null };
