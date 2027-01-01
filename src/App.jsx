@@ -803,6 +803,7 @@ export default function App({ initialSession = { status: "checking" } }) {
     <div className="app" style={{ "--app-header-height": `${headerHeight}px` }}>
       <AppHeader
         session={session}
+        onWithdraw={syncEnabled ? handleWithdrawConsent : undefined}
         hasEditor={Boolean(LocalQuestionEditor)}
         showEditor={showEditor}
         onEdit={() => setShowEditor(true)}
@@ -812,7 +813,6 @@ export default function App({ initialSession = { status: "checking" } }) {
         onNew={handleNew}
         onLogin={handleLogin}
         onLogout={handleLogout}
-        onWithdraw={syncEnabled ? handleWithdrawConsent : undefined}
         onRetry={() => { setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
         onHeightChange={setHeaderHeight}
       />
