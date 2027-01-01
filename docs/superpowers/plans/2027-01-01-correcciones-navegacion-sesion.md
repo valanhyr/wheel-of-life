@@ -29,4 +29,10 @@ pregunta; el requisito 2 se aplica cuando el progreso no está guardado.
   `tests/contact-service.test.js`, `tests/navigation-session.test.js`.
 - RED/GREEN: `node --test --test-name-pattern="contact" tests/contact-service.test.js tests/navigation-session.test.js`.
 
+## Task 5 — Respuestas que se pierden al cambiar de evaluación
+
+- Archivos: `src/data/use-progress-sync.js` (`canReplace`, `openEvaluation(id, { confirmLoss })`, `retry`), `src/App.jsx`
+  (`handleOpenEvaluation`), `tests/progress-sync-hook.test.js`, `tests/navigation-session.test.js`.
+- RED/GREEN: `node --test --test-name-pattern="abrir|nueva|reintentar" tests/progress-sync-hook.test.js tests/navigation-session.test.js`.
+
 Verificación final: `npm test` y `npm run build`.

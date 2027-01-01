@@ -164,6 +164,36 @@ test("nueva evaluación pide confirmación solo si el guardado en la cuenta fall
   }, { routes });
 });
 
+test("abrir otra evaluación tras un guardado fallido pide confirmación y al cancelar sigue en el historial", async () => {
+  const summary = { id: "ev-0", status: "completed", catalogVersion: catalog.version.id, createdAt: "2026-12-20T09:00:00.000Z", updatedAt: "2026-12-20T10:00:00.000Z", completedAt: "2026-12-20T10:00:00.000Z", answered: 0 };
+  const routes = {
+    "/api/v1/catalog": () => Response.json(catalog),
+    "GET /api/v1/evaluations": () => Response.json({ evaluations: [summary] }),
+    "GET /api/v1/evaluations/ev-0": () => Response.json({ ...summary, answers: {}, perceptions: {} }),
+  };
+  await withApp(async ({ window, host, $, click, answer, startHealth, settle }) => {
+    const prompts = [];
+    let accept = false;
+    window.confirm = (message) => { prompts.push(message); return accept; };
+    await startHealth();
+    await answer(2);
+    await click("Mis evaluaciones");
+    await settle();
+    await click("Ver resultados");
+    await settle();
+    assert.equal(prompts.length, 1);
+    await click("Volver");
+    assert.equal(count($), "3/27", "las respuestas siguen ahí");
+
+    accept = true;
+    await click("Mis evaluaciones");
+    await settle();
+    await click("Ver resultados");
+    await settle();
+    assert.match(host.textContent, /evaluación finalizada: los cambios no se guardan/i);
+  }, { routes });
+});
+
 for (const [name, failure] of [["un 503", () => new Response(null, { status: 503 })], ["un fallo de red", () => { throw new TypeError("offline"); }]]) {
   test(`${name} al revalidar la sesión conserva la pantalla y ofrece reintentar`, async () => {
     await withApp(async ({ host, $, click, answer, startHealth, returnToTab, settle, handlers }) => {

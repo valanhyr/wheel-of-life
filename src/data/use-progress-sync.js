@@ -133,31 +133,41 @@ export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, selfEval, state.status]);
 
-  // Devuelve false, sin cambiar nada, si queda progreso sin guardar y `confirmLoss` no acepta perderlo.
-  const newEvaluation = useCallback(async ({ confirmLoss = () => true } = {}) => {
-    const s = store.current;
-    const wasReadOnly = s.readOnly;
+  const unsavedProgress = () => diffProgress(store.current.saved, snapshotOf(latest.current.answers, latest.current.selfEval));
+
+  // Guarda lo pendiente antes de sustituir la pantalla. Devuelve false si queda algo sin guardar y no se acepta perderlo.
+  const canReplace = useCallback(async (confirmLoss) => {
+    const wasReadOnly = store.current.readOnly;
     await flush();
-    const unsaved = !wasReadOnly && diffProgress(s.saved, snapshotOf(latest.current.answers, latest.current.selfEval));
-    if (unsaved && !confirmLoss()) return false;
-    s.generation += 1;
-    Object.assign(s, { id: null, saved: emptySnapshot(), readOnly: false });
-    applyRef.current({ answers: {}, selfEval: defaultSelfEval() });
-    setState({ status: "idle", readOnly: false, evaluationId: null, error: null });
-    return true;
+    return wasReadOnly || !unsavedProgress() || confirmLoss();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flush]);
 
-  const openEvaluation = useCallback(async (id) => {
-    await flush();
+  // `newEvaluation` y `openEvaluation` devuelven false, sin cambiar nada, si `confirmLoss` no acepta perder lo pendiente.
+  // Ambas dejan decidido dónde se guarda, así que se sigue guardando aunque el historial no hubiera cargado.
+  const newEvaluation = useCallback(async ({ confirmLoss = () => true } = {}) => {
+    if (!await canReplace(confirmLoss)) return false;
+    const s = store.current;
+    s.generation += 1;
+    Object.assign(s, { id: null, saved: emptySnapshot(), loaded: enabled, readOnly: false });
+    applyRef.current({ answers: {}, selfEval: defaultSelfEval() });
+    setState({ status: enabled ? "idle" : "off", readOnly: false, evaluationId: null, error: null });
+    return true;
+  }, [canReplace, enabled]);
+
+  const openEvaluation = useCallback(async (id, { confirmLoss = () => true } = {}) => {
+    if (!await canReplace(confirmLoss)) return false;
     try {
       const evaluation = await getEvaluation(id);
       store.current.generation += 1;
       adopt(evaluation);
-      set({ status: "idle", error: null });
+      store.current.loaded = enabled;
+      set({ status: enabled || store.current.readOnly ? "idle" : "off", error: null });
     } catch (error) {
       set({ status: "error", error: error.message });
     }
-  }, [flush, adopt, set]);
+    return true;
+  }, [canReplace, adopt, set, enabled]);
 
   const complete = useCallback(async () => {
     await flush();
@@ -173,8 +183,13 @@ export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, 
   }, [flush, set]);
 
   const retry = useCallback(async () => {
-    if (!store.current.loaded) { setReload((n) => n + 1); return; }
+    if (!store.current.loaded) {
+      if (!unsavedProgress()) { setReload((n) => n + 1); return; }
+      // Retomar la evaluación en curso borraría lo respondido mientras no cargaba: se guarda como evaluación nueva.
+      store.current.loaded = true;
+    }
     await flush();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flush]);
 
   return { ...state, newEvaluation, openEvaluation, complete, retry };
