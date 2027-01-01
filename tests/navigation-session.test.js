@@ -90,19 +90,19 @@ test("un pétalo abre la introducción, la primera pregunta sin responder o el r
   await withApp(async ({ $, petal, answer, startHealth, click }) => {
     await startHealth();
     await answer(5);
-    assert.equal(count($), "6/27");
+    assert.equal(count($), "6/12");
 
     await petal(1);
     assert.match($(".section-intro__title")?.textContent ?? "", /emocional/i);
     assert.equal($(".question"), null);
 
     await petal(0);
-    assert.equal(count($), "6/27");
+    assert.equal(count($), "6/12");
     await click("Anterior");
     await petal(0);
-    assert.equal(count($), "6/27", "vuelve a la primera sin responder");
+    assert.equal(count($), "6/12", "vuelve a la primera sin responder");
 
-    await answer(22);
+    await answer(7);
     await petal(1);
     await petal(0);
     assert.match($(".section-summary__title")?.textContent ?? "", /Resultado de Salud/);
@@ -125,7 +125,7 @@ test("nueva evaluación sin guardado pide confirmación y restablece respuestas 
     assert.match(prompts[0], /respuestas/);
     assert.match(prompts[0], /percepciones/);
     assert.match(prompts[0], /export/i);
-    assert.equal(count($), "3/27", "al cancelar no cambia nada");
+    assert.equal(count($), "3/12", "al cancelar no cambia nada");
 
     accept = true;
     await click("Nueva evaluación");
@@ -154,7 +154,7 @@ test("nueva evaluación pide confirmación solo si el guardado en la cuenta fall
     await click("Nueva evaluación");
     await settle();
     assert.equal(prompts.length, 1);
-    assert.equal(count($), "3/27", "al cancelar se conservan las respuestas");
+    assert.equal(count($), "3/12", "al cancelar se conservan las respuestas");
 
     failing = false;
     await click("Nueva evaluación");
@@ -183,7 +183,7 @@ test("abrir otra evaluación tras un guardado fallido pide confirmación y al ca
     await settle();
     assert.equal(prompts.length, 1);
     await click("Volver");
-    assert.equal(count($), "3/27", "las respuestas siguen ahí");
+    assert.equal(count($), "3/12", "las respuestas siguen ahí");
 
     accept = true;
     await click("Mis evaluaciones");
@@ -203,7 +203,7 @@ for (const [name, failure] of [["un 503", () => new Response(null, { status: 503
 
       handlers["/api/v1/me"] = failure;
       await returnToTab();
-      assert.equal(count($), "6/27");
+      assert.equal(count($), "6/12");
       assert.ok($(".account__toggle"), "se mantiene la cuenta");
       const notice = $(".app__session-notice");
       assert.match(notice?.textContent ?? "", /Reintentar/);
@@ -212,11 +212,11 @@ for (const [name, failure] of [["un 503", () => new Response(null, { status: 503
       let respond;
       handlers["/api/v1/me"] = () => new Promise((resolve) => { respond = resolve; });
       await click("Reintentar");
-      assert.equal(count($), "6/27", "la pantalla sigue visible mientras se consulta");
+      assert.equal(count($), "6/12", "la pantalla sigue visible mientras se consulta");
       await act(async () => { respond(ok()); });
       await settle();
       assert.doesNotMatch(host.textContent, /Reintentar/);
-      assert.equal(count($), "6/27");
+      assert.equal(count($), "6/12");
 
       handlers["/api/v1/me"] = failure;
       await returnToTab();

@@ -18,7 +18,7 @@ test("area details, section summaries, wheel and priority ranking render for all
 
     // Each area keeps its four dimensions, transversal signals, context and focus.
     for (const [index, area] of areas.entries()) {
-      const detail = render(AreaDetail, { result: detailedResult(area.id, answers, selfEval[index]), areaName: area.name });
+      const detail = render(AreaDetail, { result: detailedResult(area.id, answers, selfEval[index]), areaName: area.name, tier: "extended" });
       for (const dimension of area.dimensions) assert.ok(detail.includes(dimension), `${area.id} detail must include ${dimension}`);
       assert.ok(detail.includes("Señales provisionales en "), `${area.id} detail must include its signals`);
       assert.ok(detail.includes("Primer foco:"), `${area.id} detail must include its focus`);
@@ -31,7 +31,7 @@ test("area details, section summaries, wheel and priority ranking render for all
     assert.ok(!wheel.includes("NaN"));
     assert.equal((wheel.match(/role="button"/g) ?? []).length, 8);
     for (let qIndex = 0; qIndex < questions.length; qIndex++) {
-      const quiz = render(Quiz, { qIndex, answers, setQIndex() {}, onAnswer() {}, onDone() {} });
+      const quiz = render(Quiz, { tier: "extended", qIndex, answers, setQIndex() {}, onAnswer() {}, onDone() {} });
       assert.ok(quiz.includes(`name="${questions[qIndex].id}"`));
       assert.equal((quiz.match(/checked=""/g) ?? []).length, 1, questions[qIndex].id);
       assert.ok(quiz.includes(qIndex === questions.length - 1 ? "Ver resumen" : "Siguiente"));
@@ -54,7 +54,7 @@ test("area details, section summaries, wheel and priority ranking render for all
     // Section summary must show the numeric gap, never NaN.
     for (const [index, area] of areas.entries()) {
       const perception = 5;
-      const summary = render(SectionSummary, { area, score: scores[index], perception, onBack() {}, answers });
+      const summary = render(SectionSummary, { area, score: scores[index], perception, onBack() {}, answers, tier: "extended" });
       assert.ok(!summary.includes("NaN"), `SectionSummary for ${area.id} must not render NaN`);
       const expected = Math.round((scores[index] - perception) * 10) / 10;
       assert.ok(summary.includes(`${expected > 0 ? "+" : ""}${expected}`), `SectionSummary for ${area.id} must show gap ${expected}`);
@@ -62,7 +62,7 @@ test("area details, section summaries, wheel and priority ranking render for all
 
     // The section summary closes with the perception vs result block, after the area detail.
     for (const [index, area] of areas.entries()) {
-      const summary = render(SectionSummary, { area, score: scores[index], perception: 5, onBack() {}, answers });
+      const summary = render(SectionSummary, { area, score: scores[index], perception: 5, onBack() {}, answers, tier: "extended" });
       for (const label of ["Tu percepción", "Resultado", "Brecha", "Tus dimensiones", "Primer foco:"]) {
         assert.ok(summary.includes(label), `SectionSummary for ${area.id} must include ${label}`);
       }
@@ -72,16 +72,17 @@ test("area details, section summaries, wheel and priority ranking render for all
       );
     }
 
-    // The ranking suggests priorities: worst result first, one row per scored area.
+    // The ranking suggests priorities: worst result first, at most three rows.
     const ranked = priorityOrder(scores, selfEval);
     const ranking = render(PriorityRanking, { selfEval, scores });
     assert.ok(ranking.includes("Ranking sugerido"));
-    assert.equal((ranking.match(/class="ranking__item"/g) ?? []).length, 8);
+    assert.equal((ranking.match(/class="ranking__item"/g) ?? []).length, 3);
     assert.ok(ranking.includes(`${ranked[0].area.name}`));
     assert.ok(
-      ranking.indexOf(ranked[0].area.name) < ranking.indexOf(ranked.at(-1).area.name),
-      "the worst area must rank before the best one",
+      ranking.indexOf(ranked[0].area.name) < ranking.indexOf(ranked[2].area.name),
+      "the worst area must rank first",
     );
+    assert.ok(!ranking.includes(ranked.at(-1).area.name), "only the three first priorities are shown");
     const emptyRanking = render(PriorityRanking, { selfEval, scores: areas.map(() => null) });
     assert.equal((emptyRanking.match(/class="ranking__item"/g) ?? []).length, 0);
     assert.ok(emptyRanking.includes("Completa un área para ver su prioridad sugerida."));
@@ -127,7 +128,7 @@ test("the landing instructions explain how to start from the wheel", async () =>
   try {
     const { WheelInstructions } = await server.ssrLoadModule("/src/App.jsx");
     const html = renderToStaticMarkup(React.createElement(WheelInstructions));
-    for (const text of ["La rueda resume ocho áreas", "Elige un área en la rueda", "Puntúa tu percepción", "28 preguntas", "Lee el resultado del área", "ranking bajo la rueda"]) {
+    for (const text of ["La rueda resume ocho áreas", "Elige un área en la rueda", "Puntúa tu percepción", "12 preguntas", "Lee el resultado del área", "ranking bajo la rueda"]) {
       assert.ok(html.includes(text), `the instructions must mention "${text}"`);
     }
     assert.equal((html.match(/<li/g) ?? []).length, 4, "the instructions must list four steps");
