@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { listEvaluations } from "../data/evaluations-client.js";
-import { questions } from "../data/scoring.js";
 
 const statusLabel = { in_progress: "En curso", completed: "Finalizada" };
 const format = (iso) => new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-export function EvaluationHistoryView({ state, total = questions.length, currentId = null, onOpen, onClose, onRetry }) {
+export function EvaluationHistoryView({ state, currentId = null, onOpen, onClose, onRetry }) {
   let body;
   if (state.status === "loading") {
     body = <p className="hint" role="status">Cargando tu historial…</p>;
@@ -31,7 +30,7 @@ export function EvaluationHistoryView({ state, total = questions.length, current
                 <strong><time dateTime={evaluation.createdAt}>{date}</time></strong>
                 <span className={`history__status${done ? " is-done" : ""}`}>{statusLabel[evaluation.status] ?? evaluation.status}</span>
                 {current && <span className="history__current">Abierta ahora</span>}
-                <p className="history__progress">{`${evaluation.answered ?? 0} de ${total} respuestas`}</p>
+                <p className="history__progress">{evaluation.answered === 1 ? "1 respuesta guardada" : `${evaluation.answered ?? 0} respuestas guardadas`}</p>
               </div>
               <button type="button" className="btn btn--ghost" disabled={current} aria-label={`Abrir evaluación del ${date}`} onClick={() => onOpen?.(evaluation.id)}>
                 {done ? "Ver resultados" : "Continuar"}

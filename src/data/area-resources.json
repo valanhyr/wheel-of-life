@@ -1,0 +1,171 @@
+{
+  "salud": [
+    {
+      "id": "salud-habitos",
+      "title": "Hábitos atómicos",
+      "author": "James Clear",
+      "description": "Cómo crear rutinas pequeñas y sostenerlas en el tiempo.",
+      "url": "https://www.planetadelibros.com/libro-habitos-atomicos/310441",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "salud-dormir",
+      "title": "Por qué dormimos",
+      "author": "Matthew Walker",
+      "description": "Divulgación sobre el sueño y su papel en la salud y la energía.",
+      "url": "https://capitanswing.com/catalogo/por-que-dormimos/",
+      "provider": "Capitán Swing",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "emocional": [
+    {
+      "id": "emocional-inteligencia",
+      "title": "Inteligencia emocional",
+      "author": "Daniel Goleman",
+      "description": "Una introducción a reconocer y manejar las propias emociones.",
+      "url": "https://www.editorialkairos.com/catalogo/p/inteligencia-emocional",
+      "provider": "Editorial Kairós",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "emocional-cosas-buenas",
+      "title": "Cómo hacer que te pasen cosas buenas",
+      "author": "Marian Rojas Estapé",
+      "description": "Divulgación sobre estrés, emociones y atención en la vida diaria.",
+      "url": "https://www.planetadelibros.com/libro-como-hacer-que-te-pasen-cosas-buenas/273631",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "relaciones": [
+    {
+      "id": "relaciones-apego",
+      "title": "Maneras de amar",
+      "author": "Amir Levine y Rachel Heller",
+      "description": "Cómo influyen los estilos de apego adulto en las relaciones.",
+      "url": "https://www.edicionesurano.com/maneras-de-amar_1",
+      "provider": "Ediciones Urano",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "relaciones-limites",
+      "title": "Cuestión de límites",
+      "author": "Nedra Glover Tawwab",
+      "description": "Ideas para reconocer, expresar y mantener límites.",
+      "url": "https://www.planetadelibros.com/libro-cuestion-de-limites/424869",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "familia": [
+    {
+      "id": "familia-sin-dramas",
+      "title": "Sin dramas",
+      "author": "Nedra Glover Tawwab",
+      "description": "Cómo entender relaciones familiares difíciles y poner límites en ellas.",
+      "url": "https://www.planetadelibros.com/libro-sin-dramas/383699",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "familia-padres",
+      "title": "El libro que ojalá tus padres hubieran leído",
+      "author": "Philippa Perry",
+      "description": "Una mirada a la crianza y a la huella de la propia infancia.",
+      "url": "https://www.planetadelibros.com/libro-el-libro-que-ojala-tus-padres-hubieran-leido/308102",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "trabajo": [
+    {
+      "id": "trabajo-centrate",
+      "title": "Céntrate (Deep Work)",
+      "author": "Cal Newport",
+      "description": "Cómo proteger el tiempo de concentración en el trabajo.",
+      "url": "https://www.planetadelibros.com/libro-centrate-deep-work/345906",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "trabajo-emocional",
+      "title": "Inteligencia emocional en el trabajo",
+      "author": "Daniel Goleman y Cary Cherniss",
+      "description": "El papel de la inteligencia emocional en personas, equipos y organizaciones.",
+      "url": "https://www.editorialkairos.com/catalogo/p/inteligencia-emocional-en-el-trabajo",
+      "provider": "Editorial Kairós",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "finanzas": [
+    {
+      "id": "libro-psicologia",
+      "title": "La psicología del dinero",
+      "author": "Morgan Housel",
+      "description": "Lectura para reflexionar sobre decisiones y comportamiento financiero; no reemplaza la organización de gastos esenciales.",
+      "url": "https://www.planetadelibros.com/libro-la-psicologia-del-dinero/334390",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2026-11-01"
+    },
+    {
+      "id": "libro-babilonia",
+      "title": "El hombre más rico de Babilonia",
+      "author": "George S. Clason",
+      "description": "Fábulas sobre hábitos de ahorro; sus ejemplos no son instrucciones financieras personales.",
+      "url": "https://www.planetadelibros.com/libro-el-hombre-mas-rico-de-babilonia/400997",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2026-11-01"
+    },
+    {
+      "id": "libro-gastos",
+      "title": "El arte de gastar dinero",
+      "author": "Morgan Housel",
+      "description": "Lectura sobre cómo pensar en los gastos y las decisiones a largo plazo.",
+      "url": "https://www.planetadelibros.com/libro-el-arte-de-gastar-dinero/426033",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2026-11-01"
+    }
+  ],
+  "crecimiento": [
+    {
+      "id": "crecimiento-mindset",
+      "title": "Mindset",
+      "author": "Carol S. Dweck",
+      "description": "Cómo influye la idea que tienes de tus capacidades en lo que aprendes.",
+      "url": "https://www.editorialsirio.com/mindset/",
+      "provider": "Editorial Sirio",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "crecimiento-sentido",
+      "title": "El hombre en busca de sentido",
+      "author": "Viktor Frankl",
+      "description": "Testimonio de un superviviente de los campos de concentración sobre la búsqueda de sentido.",
+      "url": "https://herdereditorial.com/el-hombre-en-busca-de-sentido-9788425451096",
+      "provider": "Herder Editorial",
+      "reviewedAt": "2027-01-01"
+    }
+  ],
+  "ocio": [
+    {
+      "id": "ocio-fluir",
+      "title": "Fluir",
+      "author": "Mihaly Csikszentmihalyi",
+      "description": "Qué tienen en común las actividades que nos absorben y disfrutamos.",
+      "url": "https://www.editorialkairos.com/catalogo/p/fluir",
+      "provider": "Editorial Kairós",
+      "reviewedAt": "2027-01-01"
+    },
+    {
+      "id": "ocio-no-hacer",
+      "title": "Cómo no hacer nada",
+      "author": "Jenny Odell",
+      "description": "Una defensa de recuperar la atención y el tiempo propio.",
+      "url": "https://www.planetadelibros.com/libro-como-no-hacer-nada/329470",
+      "provider": "PlanetadeLibros",
+      "reviewedAt": "2027-01-01"
+    }
+  ]
+}

@@ -84,7 +84,7 @@ test("al iniciar sesión carga el catálogo, retoma la evaluación en curso y mu
     assert.deepEqual(server.writes(), [], "retomar no escribe nada");
 
     await click("Mis evaluaciones");
-    assert.match(host.textContent, /1 de 216 respuestas/);
+    assert.match(host.textContent, /1 respuesta guardada/);
     assert.match(host.textContent, /Abierta ahora/);
     assert.match(host.textContent, /Finalizada/);
 
@@ -119,5 +119,35 @@ test("una evaluación finalizada se abre en solo lectura", async () => {
     await click("Ver resultados");
     assert.match(host.textContent, /evaluación finalizada: los cambios no se guardan/i);
     assert.deepEqual(server.writes(), []);
+  });
+});
+
+test("el recorrido Esencial cuenta solo respuestas core y conserva las extended guardadas", async () => {
+  await run(async ({ host, mount, click, settle, setFetch, scoring }) => {
+    const core = scoring.questionsForTier("core", "salud");
+    const answers = Object.fromEntries(core.slice(0, 11).map((q) => [q.id, scoring.optionsFor(q).at(-1).value]));
+    const server = api({ evaluations: [evaluation({ answers: { ...answers, SAL_HAB_01: "a_menudo" } })] });
+    setFetch(async (url, options = {}) => {
+      if (options.method === "PATCH") { await server.handler(url, options); return Response.json({}); }
+      return server.handler(url, options);
+    });
+    await mount();
+    const label = host.querySelector('[aria-label="Comenzar cuestionario de Salud"]');
+    await act(async () => { label.dispatchEvent(new window.MouseEvent("click", { bubbles: true })); });
+    await settle();
+    assert.match(host.textContent, /11 de 96 respondidas/);
+    assert.match(host.textContent, /12\/12/, "abre la única pregunta core pendiente");
+
+    const inputs = host.querySelectorAll(".scale__input");
+    await act(async () => { inputs[inputs.length - 1].click(); });
+    await act(async () => { await wait(900); });
+    await settle();
+    assert.match(host.textContent, /12 de 96 respondidas/);
+    const [write] = server.writes();
+    assert.deepEqual(Object.keys(write.body.answers), [core[11].id], "solo se guarda la respuesta nueva");
+
+    await click("Ver resumen");
+    assert.match(host.textContent, /Una acción para empezar/);
+    assert.match(host.textContent, /Progreso guardado/);
   });
 });

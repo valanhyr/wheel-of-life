@@ -13,15 +13,20 @@ import EvaluationHistory from "./components/EvaluationHistory.jsx";
 import { ContactForm } from "./components/ContactForm";
 import {
   areas,
-  questions,
   areaScores,
   scoreLevel,
   gapStatus,
   optionsFor,
   priorityOrder,
   detailedResult,
+  guidanceFor,
+  questionsForTier,
 } from "./data/scoring";
+import areaBooks from "./data/area-resources.json";
 
+/** Nivel del cuestionario que recorre la aplicación; el extendido se conserva sin acceso público. */
+const TIER = "core";
+const MAX_PRIORITIES = 3;
 const RINGS = 10;
 const VIEW = 120;
 const CENTER = VIEW / 2;
@@ -195,21 +200,21 @@ export function WheelInstructions() {
         </li>
         <li>
           <span className="instructions__step-body">
-            <strong>Responde sus 28 preguntas.</strong> 22 puntuables, 1 de prioridad y 4 de contexto. Las de contexto
-            no puntúan: matizan la lectura.
+            <strong>Responde sus 12 preguntas.</strong> Tres por cada una de las cuatro dimensiones del área. Todas
+            cuentan para la nota.
           </span>
         </li>
         <li>
           <span className="instructions__step-body">
-            <strong>Lee el resultado del área.</strong> Verás percepción frente a resultado, la brecha, tus cuatro
-            dimensiones, las señales transversales y el primer foco. Puedes volver a cualquier paso cuando quieras.
+            <strong>Lee el resultado del área.</strong> Verás tus cuatro dimensiones, el primer foco, una acción para
+            empezar, algunos libros y la brecha con tu percepción. Puedes volver a cualquier paso cuando quieras.
           </span>
         </li>
       </ol>
       <p className="instructions__note">
-        La nota de un área aparece en la rueda cuando completas sus 22 preguntas puntuables; hasta entonces, los
+        La nota de un área aparece en la rueda cuando completas sus 12 preguntas; hasta entonces, los
         parciales son orientativos. Puedes dejar un área a medias y volver más tarde: el ranking bajo la rueda
-        sugiere por dónde empezar.
+        sugiere hasta tres áreas por las que empezar.
       </p>
     </article>
   );
@@ -249,8 +254,8 @@ export function SectionStepper({ area, step, complete, onStep }) {
   );
 }
 
-export function Quiz({ qIndex, setQIndex, answers, onAnswer, onDone, areaIndex }) {
-  const areaQuestions = areaIndex != null ? questions.filter((q) => q.areaId === areas[areaIndex].id) : questions;
+export function Quiz({ qIndex, setQIndex, answers, onAnswer, onDone, areaIndex, tier = TIER }) {
+  const areaQuestions = questionsForTier(tier, areaIndex != null ? areas[areaIndex].id : undefined);
   const current = areaQuestions[qIndex];
   const area = areas.find((a) => a.id === current.areaId);
   const options = optionsFor(current);
@@ -311,6 +316,7 @@ export function Quiz({ qIndex, setQIndex, answers, onAnswer, onDone, areaIndex }
 }
 
 export function SectionIntro({ area, onStart }) {
+  const total = questionsForTier(TIER, area.id).length;
   return (
     <article className="section-intro" style={{ "--aspect-color": areaColor(area) }}>
       <p className="section-intro__eyebrow">Comenzar cuestionario</p>
@@ -318,37 +324,13 @@ export function SectionIntro({ area, onStart }) {
       <p className="section-intro__desc">{area.desc}</p>
       <p className="section-intro__question">{area.question}</p>
       <div className="section-intro__meta">
-        <span>27 preguntas</span>
+        <span>{total} preguntas</span>
         <span>·</span>
-        <span>22 puntuables</span>
-        <span>·</span>
-        <span>1 prioridad</span>
-        <span>·</span>
-        <span>4 contexto</span>
+        <span>{area.dimensions.length} dimensiones</span>
       </div>
-      <div className="section-intro__types">
-        <div className="section-intro__type">
-          <h4 className="section-intro__type-title">Preguntas puntuables (22)</h4>
-          <p className="section-intro__type-desc">
-            Miden cómo estás en este momento. Usan escalas de 1 a 10 o opciones de frecuencia
-            (Nunca, Rara vez, A veces, A menudo, Siempre). Cada una suma para la nota del área.
-          </p>
-        </div>
-        <div className="section-intro__type">
-          <h4 className="section-intro__type-title">Preguntas de prioridad (1)</h4>
-          <p className="section-intro__type-desc">
-            Te dice qué tan importante es para ti mejorar este área en este momento.
-            Usa números enteros del 1 al 10. No afecta la puntuación, pero ayuda a priorizar.
-          </p>
-        </div>
-        <div className="section-intro__type">
-          <h4 className="section-intro__type-title">Preguntas de contexto (4)</h4>
-          <p className="section-intro__type-desc">
-            Recogen tu situación actual: circunstancias que te condicionan, cambios en el último año
-            y preocupaciones principales. No afectan la puntuación, pero dan contexto a tus respuestas.
-          </p>
-        </div>
-      </div>
+      <p className="section-intro__desc">
+        Miden cómo estás en este momento y todas suman para la nota del área, que aparece al responder la última.
+      </p>
       <button type="button" className="btn" onClick={onStart}>
         Comenzar
       </button>
@@ -382,20 +364,43 @@ export function SectionSelfEval({ area, value, onChange, onStart }) {
   );
 }
 
-export function SectionSummary({ area, score, perception, onBack, answers }) {
-  const result = detailedResult(area.id, answers, perception);
+export function SectionSummary({ area, score, perception, onBack, answers, tier = TIER }) {
+  const result = detailedResult(area.id, answers, perception, tier);
+  const extended = tier === "extended";
 
   return (
     <article className="section-summary" style={{ "--aspect-color": areaColor(area) }}>
       <h3 className="section-summary__title">Resultado de {area.name}</h3>
-      <AreaDetail result={result} areaName={area.name} />
-      {area.id === "finanzas" && result.complete && <FinanceRecommendations result={result} answers={answers} />}
+      <AreaDetail result={result} areaName={area.name} tier={tier} />
+      {!extended && result.complete && <AreaNextStep area={area} score={result.score} />}
+      {extended && area.id === "finanzas" && result.complete && <FinanceRecommendations result={result} answers={answers} />}
       <AreaSummaryBlock area={area} score={score} perception={perception} detail={result} />
       <button type="button" className="btn btn--ghost" onClick={onBack}>
         Volver a la rueda
       </button>
     </article>
   );
+}
+
+/** Una acción y los libros del área. Las bandas de la guía tienen un decimal, así que la nota se redondea antes. */
+function AreaNextStep({ area, score }) {
+  const action = guidanceFor(area.id, round1(score))?.actions[0];
+  const books = areaBooks[area.id] ?? [];
+  return <>
+    {action && <div className="next-step" data-action>
+      <h4 className="result__subtitle">Una acción para empezar</h4>
+      <p className="result__band">{action}</p>
+    </div>}
+    {books.length > 0 && <div className="next-step">
+      <h4 className="result__subtitle">Libros para profundizar</h4>
+      <ul className="dimension-list">{books.map((book) => <li key={book.id} data-book>
+        <strong>{book.title} · {book.author}</strong>
+        <p>{book.description}</p>
+        <a className="book-link" href={book.url} target="_blank" rel="noopener noreferrer">Ver en {book.provider} ↗</a>
+      </li>)}</ul>
+      <p className="hint">Lecturas orientativas, sin enlaces afiliados. No sustituyen la ayuda profesional.</p>
+    </div>}
+  </>;
 }
 
 /** Bloque de cierre de área: percepción, resultado y brecha. Único para el resumen del
@@ -428,7 +433,8 @@ export function AreaSummaryBlock({ area, score, perception, detail }) {
   );
 }
 
-export function AreaDetail({ result, areaName }) {
+export function AreaDetail({ result, areaName, tier = TIER }) {
+  const extended = tier === "extended";
   return <>
     {!result.complete && <p className="hint">Completa las {result.total} preguntas puntuables de {areaName} para ver su resultado en la rueda y compararlo con tu percepción. Las puntuaciones parciales por dimensión son orientativas.</p>}
     {result.summary && <p className="result__band"><strong>{result.summary.headline}</strong> {result.summary.body}</p>}
@@ -439,24 +445,26 @@ export function AreaDetail({ result, areaName }) {
       <span>{d.complete ? d.band.label : `Parcial: ${d.answered}/${d.total} respuestas`}</span>
       {d.text && <p>{d.text}</p>}
     </li>)}</ul>
-    {result.pattern && <p className="result__band"><strong>{result.pattern.headline}</strong> {result.pattern.text}</p>}
-    {result.complete && result.factors.length > 0 && <>
+    {extended && result.pattern && <p className="result__band"><strong>{result.pattern.headline}</strong> {result.pattern.text}</p>}
+    {extended && result.complete && result.factors.length > 0 && <>
       <h4 className="result__subtitle">Señales provisionales en {areaName}</h4>
       <p className="hint">{result.factorNote}</p>
       <ul className="dimension-list">{result.factors.map((f) => <li key={f.name}><strong>{f.name} · {round1(f.score)}/10</strong><p>{f.text}</p></li>)}</ul>
     </>}
-    <h4 className="result__subtitle">Tu contexto y prioridades</h4>
-    {!result.contextComplete && <p className="hint">Quedan respuestas de contexto o prioridades por completar para personalizar esta lectura.</p>}
-    {result.importance != null && <p className="result__gap">Prioridad de esta área: {result.importance}/10.</p>}
-    {result.notes.length > 0 && <ul className="actions">{result.notes.map((note) => <li key={note}>{note}</li>)}</ul>}
-    {result.focus && <><h4 className="result__subtitle">Primer foco: {result.focus.name}</h4><p className="result__band">{result.focus.text}</p><p className="result__gap">{result.summary.action_logic}</p></>}
+    {extended && <>
+      <h4 className="result__subtitle">Tu contexto y prioridades</h4>
+      {!result.contextComplete && <p className="hint">Quedan respuestas de contexto o prioridades por completar para personalizar esta lectura.</p>}
+      {result.importance != null && <p className="result__gap">Prioridad de esta área: {result.importance}/10.</p>}
+      {result.notes.length > 0 && <ul className="actions">{result.notes.map((note) => <li key={note}>{note}</li>)}</ul>}
+    </>}
+    {result.focus && <><h4 className="result__subtitle">Primer foco: {result.focus.name}</h4><p className="result__band">{result.focus.text}</p>{extended && <p className="result__gap">{result.summary.action_logic}</p>}</>}
   </>;
 }
 
 /* ---------------------------------------------------------------- ranking */
 
 export function PriorityRanking({ selfEval, scores }) {
-  const ranked = priorityOrder(scores, selfEval);
+  const ranked = priorityOrder(scores, selfEval).slice(0, MAX_PRIORITIES);
 
   return (
     <section className="ranking" aria-label="Ranking sugerido de prioridad">
@@ -590,7 +598,7 @@ export default function App({ initialSession = { status: "checking" } }) {
     setActiveIndex(idx);
     if (devStep === "quiz") {
       setSectionFlow("questions");
-      const areaQuestions = questions.filter((q) => q.areaId === areas[idx].id);
+      const areaQuestions = questionsForTier(TIER, areas[idx].id);
       const firstOpen = areaQuestions.findIndex((q) => answers[q.id] === undefined);
       setQIndex(firstOpen === -1 ? 0 : firstOpen);
     } else if (devStep === "result") {
@@ -600,10 +608,11 @@ export default function App({ initialSession = { status: "checking" } }) {
     }
   }, [devAuth, devArea, devStep, session.status, answers]);
 
-  const scores = useMemo(() => areaScores(answers), [answers]);
+  const scores = useMemo(() => areaScores(answers, TIER), [answers, catalog.version]);
 
-  const answered = Object.keys(answers).length;
-  const progress = Math.round((answered / questions.length) * 100);
+  const tierQuestions = questionsForTier(TIER);
+  const answered = tierQuestions.filter((q) => answers[q.id] !== undefined).length;
+  const progress = Math.round((answered / tierQuestions.length) * 100);
 
   function handleSelf(i, value) {
     setSelfEval((prev) => {
@@ -640,7 +649,7 @@ export default function App({ initialSession = { status: "checking" } }) {
 
   function handleStartSection(areaIdx) {
     setActiveIndex(areaIdx);
-    const areaQuestions = questions.filter((q) => q.areaId === areas[areaIdx].id);
+    const areaQuestions = questionsForTier(TIER, areas[areaIdx].id);
     const firstOpen = areaQuestions.findIndex((q) => answers[q.id] === undefined);
     if (scores[areaIdx] != null) setSectionFlow("summary");
     else if (areaQuestions.some((q) => answers[q.id] !== undefined)) {
@@ -707,7 +716,7 @@ export default function App({ initialSession = { status: "checking" } }) {
       return;
     }
     if (step === "quiz") {
-      const areaQuestions = questions.filter((q) => q.areaId === areas[activeIndex].id);
+      const areaQuestions = questionsForTier(TIER, areas[activeIndex].id);
       const firstOpen = areaQuestions.findIndex((q) => answers[q.id] === undefined);
       setQIndex(firstOpen === -1 ? 0 : firstOpen);
       setSectionFlow("questions");
@@ -796,7 +805,7 @@ export default function App({ initialSession = { status: "checking" } }) {
           <Section
             id="quiz"
             title={activeIndex == null ? "Cómo usar la rueda" : "Cuestionario"}
-            summary={activeIndex == null ? "Selecciona un área en la rueda" : `${answered} de ${questions.length} respondidas`}
+            summary={activeIndex == null ? "Selecciona un área en la rueda" : `${answered} de ${tierQuestions.length} respondidas`}
             open={openSection === "quiz"}
             onOpen={() => setOpenSection("quiz")}
             meter={activeIndex == null ? null : (

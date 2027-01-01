@@ -1222,32 +1222,6 @@ ul {
   border: 1px solid var(--border);
 }
 
-.section-intro__types {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.section-intro__type {
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
-}
-
-.section-intro__type-title {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--aspect-color);
-  margin: 0 0 0.35rem;
-}
-
-.section-intro__type-desc {
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  margin: 0;
-}
-
 .section-selfeval {
   display: grid;
   gap: 0.85rem;
@@ -1930,3 +1904,10 @@ article.frontdesk .btn--ghost.is-active { border-color: var(--ff-accent); backgr
 .history__progress { margin: .25rem 0 0; color: var(--text-muted); font-size: .85rem; }
 .save-status { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0; color: var(--text-muted); font-size: .85rem; }
 .save-status p { margin: 0; }
+
+/* ------------------------------------------------------ libros del resultado */
+
+.book-link { display: inline-block; margin-top: .4rem; color: var(--accent-1); text-underline-offset: .2rem; }
+.book-link:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 3px; }
+.next-step { display: grid; gap: .6rem; }
+.next-step > * { margin: 0; }
