@@ -78,6 +78,7 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
       <button type="button" className="app__menu-toggle" ref={navToggleRef} aria-controls="app-nav" aria-expanded={navOpen} aria-label={navOpen ? "Cerrar menú" : "Abrir menú"} onClick={() => setNavOpen((open) => !open)}>
         <span className="app__menu-icon" aria-hidden="true" />
       </button>
+      {signedIn && session.refreshError && <p className="app__session-notice" role="status">No se pudo comprobar la sesión. <button type="button" className="header-link" onClick={onRetry}>Reintentar</button></p>}
       {navOpen && <div className="app__backdrop" onClick={() => setNavOpen(false)} />}
       <nav id="app-nav" className={`app__header-actions${navOpen ? " is-open" : ""}`} aria-label="Acciones principales" onClick={handleNavClick}>
         {signedIn && hasEditor && !showEditor && <button type="button" className="header-link" onClick={onEdit}>Editar preguntas</button>}
