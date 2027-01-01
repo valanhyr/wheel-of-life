@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+  <title id="t">Rueda de la Vida — Pétalo foco</title>
+  <path d="M102.16 38.04A62 62 0 0 1 142.28 54.66L116.37 82.45A24 24 0 0 0 100.84 76.01Z" fill="#dfc06c" fill-opacity=".6"/>
+  <path d="M169.48 35.21A95 95 0 0 1 194.94 96.68L123.99 99.16A24 24 0 0 0 117.55 83.63Z" fill="#cf6a45"/>
+  <path d="M169.96 102.44A70 70 0 0 1 151.19 147.74L117.55 116.37A24 24 0 0 0 123.99 100.84Z" fill="#7dbb9c" fill-opacity=".6"/>
+  <path d="M136.83 139.49A54 54 0 0 1 101.88 153.97L100.84 123.99A24 24 0 0 0 116.37 117.55Z" fill="#a9bf72" fill-opacity=".6"/>
+  <path d="M97.7 165.96A66 66 0 0 1 54.99 148.27L83.63 117.55A24 24 0 0 0 99.16 123.99Z" fill="#2f9ab5" fill-opacity=".6"/>
+  <path d="M57.58 139.56A58 58 0 0 1 42.04 102.02L76.01 100.84A24 24 0 0 0 82.45 116.37Z" fill="#9bb3ff" fill-opacity=".6"/>
+  <path d="M28.04 97.49A72 72 0 0 1 47.34 50.9L82.45 83.63A24 24 0 0 0 76.01 99.16Z" fill="#d98a70" fill-opacity=".6"/>
+  <path d="M61.81 59.04A56 56 0 0 1 98.05 44.03L99.16 76.01A24 24 0 0 0 83.63 82.45Z" fill="#b0c98a" fill-opacity=".6"/>
+  <circle cx="100" cy="100" r="12" fill="#7a8097"/>
+</svg>

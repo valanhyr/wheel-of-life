@@ -45,7 +45,7 @@ export function Welcome({ denied = false }) {
           </p>
         )}
         <h2 className="welcome__title">Descubre el equilibrio de tu vida</h2>
-        <p className="welcome__subtitle">Mide, compara y prioriza las áreas que más importan.</p>
+        <p className="welcome__subtitle">Mide, prioriza y actúa en las áreas que más importan.</p>
         <p className="welcome__description">
           La Rueda de la Vida te ayuda a visualizar cómo estás en ocho áreas clave, como salud, finanzas, trabajo o relaciones,
           a detectar desequilibrios y a decidir en qué enfocarte primero. Inicia sesión desde la cabecera para empezar.

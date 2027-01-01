@@ -42,6 +42,12 @@ export const bundledCatalog = {
 /** Equivalencias uid → id de los archivos de progreso antiguos (versión 1). */
 export const legacyQuestionIds = new Map(data.questions.map((question) => [question.uid, question.id]));
 
+/**
+ * Nivel (core / extended) de cada pregunta empaquetada. La API todavía no lo envía, así que se completa por id; sin esto
+ * el cuestionario Esencial se quedaría sin preguntas al activar el catálogo de la API.
+ */
+const bundledTiers = new Map(data.questions.map((question) => [question.id, question.tier]));
+
 const invalid = () => new Error("La respuesta del catálogo no es válida.");
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -65,6 +71,7 @@ function question(q) {
     id: q.id, areaId: q.areaId, dimension: q.dimension, text: q.text, type: q.type, polarity: q.polarity,
     scored: q.scored, required: q.required, dimensionWeight: q.dimensionWeight,
     factors: Object.keys(q.factorWeights ?? {}), factorWeights: q.factorWeights ?? {},
+    tier: q.tier ?? bundledTiers.get(q.id) ?? "extended",
   };
   if (q.responseScale) result.responseScale = q.responseScale;
   if (q.options) result.options = q.options;
