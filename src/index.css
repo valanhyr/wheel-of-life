@@ -1930,3 +1930,17 @@ article.frontdesk .btn--ghost.is-active { border-color: var(--ff-accent); backgr
 .history__progress { margin: .25rem 0 0; color: var(--text-muted); font-size: .85rem; }
 .save-status { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0; color: var(--text-muted); font-size: .85rem; }
 .save-status p { margin: 0; }
+
+/* ------------------------------------------------------------------ consentimiento */
+
+.consent { display: grid; gap: 1rem; width: 100%; max-width: 46rem; margin: 1.5rem auto; color: var(--text); line-height: 1.6; }
+.consent p, .consent dl, .consent dd { margin: 0; }
+.consent__title { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+.consent__details { display: grid; gap: .75rem; }
+.consent__details dt { font-weight: 700; }
+.consent__details dd { color: var(--text-muted); }
+.consent__saved { display: grid; justify-items: start; gap: .5rem; padding: .9rem 1rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.consent__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.consent__actions .btn { flex: 1 1 16rem; }
+.consent__saved .header-link { padding-inline: 0; color: var(--text); text-decoration: underline; }
+.consent a { color: inherit; }

@@ -9,6 +9,8 @@ import { LegalPage } from "./components/LegalPage";
 import Frontdesk from "./components/Frontdesk.jsx";
 import { useCatalog } from "./data/use-catalog.js";
 import { useProgressSync } from "./data/use-progress-sync.js";
+import { useConsent } from "./data/use-consent.js";
+import { ConsentScreen } from "./components/ConsentScreen.jsx";
 import EvaluationHistory from "./components/EvaluationHistory.jsx";
 import { ContactForm } from "./components/ContactForm";
 import {
@@ -541,10 +543,28 @@ export default function App({ initialSession = { status: "checking" } }) {
     setQIndex(0);
     setOpenSection("quiz");
   }, []);
-  // El progreso se guarda en la cuenta solo con sesión real y con el catálogo de la API (no con la copia empaquetada).
-  const syncEnabled = session.status === "authenticated" && !devAuth && catalog.status === "ready";
-  const sync = useProgressSync({ enabled: syncEnabled, catalogId: catalog.catalogId, answers, selfEval, apply: restoreProgressState });
-  const syncLoading = sync.status === "loading" || (syncEnabled && sync.status === "off");
+  // El progreso se guarda en la cuenta solo con sesión real, con el catálogo de la API (no con la copia empaquetada) y con permiso.
+  const canSave = session.status === "authenticated" && !devAuth && catalog.status === "ready";
+  const userId = session.user?.id ?? null;
+  const consent = useConsent(canSave ? userId : null);
+  const [declinedBy, setDeclinedBy] = useState(null);
+  const askConsent = canSave && (consent.status === "needed" || consent.status === "error") && declinedBy !== userId;
+  const keepLocal = useRef(false);
+  const syncEnabled = canSave && consent.status === "granted";
+  const sync = useProgressSync({ enabled: syncEnabled, catalogId: catalog.catalogId, answers, selfEval, apply: restoreProgressState, keepLocal });
+  const syncLoading = (canSave && consent.status === "loading") || sync.status === "loading" || (syncEnabled && sync.status === "off");
+
+  // Si entra otra cuenta en la misma pestaña, no hereda lo que respondió la anterior.
+  const lastUserId = useRef(userId);
+  useEffect(() => {
+    if (userId === null || userId === lastUserId.current) return;
+    const changed = lastUserId.current !== null;
+    lastUserId.current = userId;
+    if (!changed) return;
+    keepLocal.current = false;
+    setShowHistory(false);
+    restoreProgressState({ answers: {}, selfEval: new Array(areas.length).fill(5) });
+  }, [userId, restoreProgressState]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -753,6 +773,26 @@ export default function App({ initialSession = { status: "checking" } }) {
     setShowHistory(false);
   }
 
+  async function handleAcceptConsent() {
+    // Lo respondido sin guardar pasa a la cuenta; no lo sustituye la evaluación que hubiera en curso.
+    keepLocal.current = hasUnsavedProgress(answers, selfEval);
+    setTransferStatus("");
+    await consent.grant();
+  }
+
+  async function handleWithdrawConsent() {
+    if (!window.confirm("Se borrarán definitivamente todas las evaluaciones guardadas en tu cuenta y dejaremos de guardar tus respuestas. Puedes cancelar y exportar antes tu progreso. ¿Quieres continuar?")) return;
+    const wasSaving = consent.status === "granted";
+    if (!await consent.withdraw()) {
+      setTransferStatus("No se pudieron borrar tus respuestas ni retirar tu permiso. Inténtalo de nuevo.");
+      return;
+    }
+    if (wasSaving) restoreProgressState({ answers: {}, selfEval: new Array(areas.length).fill(5) });
+    setShowHistory(false);
+    setDeclinedBy(null);
+    setTransferStatus("Hemos borrado tus respuestas guardadas. Ya no guardamos nada en tu cuenta.");
+  }
+
   function handleFinish() {
     if (window.confirm("¿Finalizar la evaluación? Quedará guardada en tu historial y ya no podrás modificar sus respuestas.")) sync.complete();
   }
@@ -768,10 +808,11 @@ export default function App({ initialSession = { status: "checking" } }) {
         onEdit={() => setShowEditor(true)}
         onExport={handleExport}
         onImport={() => fileInput.current?.click()}
-        onHistory={() => setShowHistory(true)}
+        onHistory={() => (canSave && !syncEnabled ? setDeclinedBy(null) : setShowHistory(true))}
         onNew={handleNew}
         onLogin={handleLogin}
         onLogout={handleLogout}
+        onWithdraw={syncEnabled ? handleWithdrawConsent : undefined}
         onRetry={() => { setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
         onHeightChange={setHeaderHeight}
       />
@@ -781,11 +822,12 @@ export default function App({ initialSession = { status: "checking" } }) {
         <p>{sync.status === "off"
           ? "El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; en este momento el progreso no se guarda en tu cuenta."
           : "Tu progreso se guarda en tu cuenta mientras respondes. El archivo JSON es una copia de seguridad: contiene tus respuestas y no está cifrado, guárdalo en un lugar privado."}</p>
+        {canSave && !askConsent && (consent.status === "needed" || consent.status === "error") && <button type="button" className="header-link" onClick={() => setDeclinedBy(null)}>Guardar en mi cuenta</button>}
         <p role="status" aria-live="polite">{transferStatus}</p>
         <SaveStatus sync={sync} canFinish={allAreasScored} onFinish={handleFinish} onNew={handleNew} />
       </div>}
 
-      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : askConsent ? <ConsentScreen consent={consent} onAccept={handleAcceptConsent} onDecline={() => setDeclinedBy(userId)} onErase={handleWithdrawConsent} /> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />
