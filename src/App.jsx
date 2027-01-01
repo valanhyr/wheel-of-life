@@ -758,8 +758,7 @@ export default function App({ initialSession = { status: "checking" } }) {
   }
 
   async function handleOpenEvaluation(id) {
-    await sync.openEvaluation(id);
-    setShowHistory(false);
+    if (await sync.openEvaluation(id, { confirmLoss })) setShowHistory(false);
   }
 
   function handleFinish() {

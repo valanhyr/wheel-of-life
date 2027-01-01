@@ -32,6 +32,15 @@ Corregir cuatro fallos de comportamiento existentes, sin cambiar el cálculo ni 
 
 **Esperado:** el usuario ve un mensaje genérico en español, sin código HTTP, cuerpo ni excepción técnica, también ante fallos de red. Lo escrito se conserva. El error puede llevar el código de estado para uso interno, pero no el cuerpo.
 
+### 5. Respuestas que se pierden al cambiar de evaluación (añadido 2027-01-01)
+**Hoy:** abrir otra evaluación tras un guardado fallido descarta lo que no se guardó. Si el historial no ha cargado, «Nueva evaluación» y abrir una evaluación indican que se guarda, pero no se guarda nada, y «Reintentar» sustituye lo respondido por la evaluación en curso.
+
+**Esperado:**
+- Al abrir otra evaluación se intenta guardar lo pendiente; si no se puede, se pide confirmación. Al cancelar no cambia nada.
+- Tras «Nueva evaluación» o abrir una evaluación, los cambios se guardan aunque el historial no hubiera cargado.
+- «Reintentar» conserva lo respondido mientras el historial no cargaba y lo guarda como evaluación nueva; la que estaba en curso sigue en el historial. Sin nada respondido, retoma la evaluación en curso.
+- Con el guardado desactivado, abrir una evaluación no empieza a guardar.
+
 ## Criterios de aceptación
 
 1. Con Salud en la pregunta 6, pulsar el pétalo de Emocional sin respuestas muestra su introducción.

@@ -261,3 +261,82 @@ test("sin sesión (enabled=false) no se hace ninguna llamada", async () => {
     assert.deepEqual(api.calls, []);
   });
 });
+
+const answerTo = (scoring, index) => ({ [scoring.questions[index].id]: scoring.optionsFor(scoring.questions[index])[0].value });
+
+test("abrir otra evaluación tras un guardado fallido pide confirmación y, al cancelar, no cambia nada", async () => {
+  await harness(async ({ api, ctl, mount, settle, scoring, act: run }) => {
+    const other = api.seed({ status: "completed", answers: answerTo(scoring, 1) });
+    const current = api.seed({});
+    await mount();
+    api.flags.failPatch = true;
+    await run(async () => { ctl.setAnswers(answerTo(scoring, 0)); });
+    await settle();
+    assert.equal(ctl.sync.status, "error");
+
+    let asked = 0;
+    let opened;
+    const open = (accept) => run(async () => { opened = await ctl.sync.openEvaluation(other.id, { confirmLoss: () => { asked += 1; return accept; } }); });
+    await open(false);
+    assert.equal(asked, 1);
+    assert.equal(opened, false);
+    assert.deepEqual(ctl.answers, answerTo(scoring, 0));
+    assert.equal(ctl.sync.evaluationId, current.id);
+
+    api.flags.failPatch = false;
+    await open(false);
+    assert.equal(asked, 1, "si se guarda al salir, no se pregunta");
+    assert.equal(opened, true);
+    assert.deepEqual(ctl.answers, answerTo(scoring, 1));
+    assert.deepEqual(api.evaluations.get(current.id).answers, answerTo(scoring, 0));
+  });
+});
+
+test("nueva evaluación o abrir una guardan los cambios aunque el historial no hubiera cargado", async () => {
+  for (const start of ["new", "open"]) {
+    await harness(async ({ api, ctl, mount, settle, scoring, act: run }) => {
+      const existing = api.seed({ answers: answerTo(scoring, 1) });
+      api.flags.failList = true;
+      await mount();
+      assert.equal(ctl.sync.status, "error");
+
+      await run(async () => { await (start === "new" ? ctl.sync.newEvaluation() : ctl.sync.openEvaluation(existing.id)); });
+      assert.equal(ctl.sync.status, "idle");
+      await run(async () => { ctl.setAnswers({ ...ctl.answers, ...answerTo(scoring, 0) }); });
+      await settle();
+      assert.equal(ctl.sync.status, "saved", start);
+      const expected = start === "new" ? answerTo(scoring, 0) : { ...answerTo(scoring, 1), ...answerTo(scoring, 0) };
+      assert.deepEqual(api.evaluations.get(ctl.sync.evaluationId).answers, expected);
+      assert.equal(api.evaluations.size, start === "new" ? 2 : 1);
+    });
+  }
+});
+
+test("reintentar tras no cargar el historial conserva lo respondido mientras tanto", async () => {
+  await harness(async ({ api, ctl, mount, settle, scoring, act: run }) => {
+    const existing = api.seed({ answers: answerTo(scoring, 1) });
+    api.flags.failList = true;
+    await mount();
+    await run(async () => { ctl.setAnswers(answerTo(scoring, 0)); });
+    await settle();
+    api.flags.failList = false;
+    await run(async () => { await ctl.sync.retry(); });
+    await settle();
+    assert.deepEqual(ctl.answers, answerTo(scoring, 0));
+    assert.equal(ctl.sync.status, "saved");
+    assert.deepEqual(api.evaluations.get(ctl.sync.evaluationId).answers, answerTo(scoring, 0));
+    assert.deepEqual(existing.answers, answerTo(scoring, 1), "la que estaba en curso sigue intacta en el historial");
+  });
+});
+
+test("abrir una evaluación con el guardado desactivado no empieza a guardar", async () => {
+  await harness(async ({ api, ctl, mount, settle, scoring, act: run }) => {
+    const existing = api.seed({ answers: answerTo(scoring, 1) });
+    await mount({ enabled: false });
+    await run(async () => { await ctl.sync.openEvaluation(existing.id); });
+    assert.equal(ctl.sync.status, "off");
+    await run(async () => { ctl.setAnswers(answerTo(scoring, 0)); });
+    await settle();
+    assert.deepEqual(api.writes(), []);
+  });
+});
