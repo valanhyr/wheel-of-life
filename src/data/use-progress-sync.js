@@ -133,13 +133,18 @@ export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, selfEval, state.status]);
 
-  const newEvaluation = useCallback(async () => {
-    await flush();
+  // Devuelve false, sin cambiar nada, si queda progreso sin guardar y `confirmLoss` no acepta perderlo.
+  const newEvaluation = useCallback(async ({ confirmLoss = () => true } = {}) => {
     const s = store.current;
+    const wasReadOnly = s.readOnly;
+    await flush();
+    const unsaved = !wasReadOnly && diffProgress(s.saved, snapshotOf(latest.current.answers, latest.current.selfEval));
+    if (unsaved && !confirmLoss()) return false;
     s.generation += 1;
     Object.assign(s, { id: null, saved: emptySnapshot(), readOnly: false });
     applyRef.current({ answers: {}, selfEval: defaultSelfEval() });
     setState({ status: "idle", readOnly: false, evaluationId: null, error: null });
+    return true;
   }, [flush]);
 
   const openEvaluation = useCallback(async (id) => {

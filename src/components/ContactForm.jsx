@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import {
+  CONTACT_ERROR_MESSAGE,
   isContactDataValid,
   getContactValidationErrors,
   sendContactMessage,
@@ -42,9 +43,9 @@ export function ContactForm() {
       setStatus("success");
       setServerMessage(result.message || "Mensaje enviado correctamente.");
       setForm({ name: "", email: "", subject: "", message: "", acceptPrivacy: false });
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setServerMessage(err.message || "Ha ocurrido un error al enviar el mensaje. Inténtalo de nuevo.");
+      setServerMessage(CONTACT_ERROR_MESSAGE);
     }
   }, [form]);
 

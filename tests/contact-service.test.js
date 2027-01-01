@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sendContactMessage, isContactDataValid, getContactValidationErrors } from "../src/services/contactService.js";
+import { CONTACT_ERROR_MESSAGE, sendContactMessage, isContactDataValid, getContactValidationErrors } from "../src/services/contactService.js";
 
 const validData = { name: "Ana", email: "ana@test.com", subject: "Consulta", message: "Hola, necesito información.", acceptPrivacy: true };
 
@@ -20,16 +20,23 @@ test("sendContactMessage envía POST JSON y devuelve { ok, message }", async () 
   assert.match(captured.opts.body, /ana@test.com/);
 });
 
-test("sendContactMessage rechaza respuesta no OK", async () => {
-  const fakeFetch = async () => new Response(JSON.stringify({ ok: false, message: "Error del servidor" }), { status: 500 });
+test("sendContactMessage da un error genérico con el código de estado y sin el cuerpo", async () => {
+  const fakeFetch = async () => new Response("detalle interno", { status: 500 });
 
-  await assert.rejects(() => sendContactMessage(validData, { fetchImpl: fakeFetch }), /500/);
+  await assert.rejects(() => sendContactMessage(validData, { fetchImpl: fakeFetch }), (error) => {
+    assert.equal(error.message, CONTACT_ERROR_MESSAGE);
+    assert.equal(error.status, 500);
+    assert.doesNotMatch(JSON.stringify({ ...error, cause: String(error.cause) }), /detalle interno/);
+    return true;
+  });
 });
 
-test("sendContactMessage rechaza respuesta sin JSON válido", async () => {
-  const fakeFetch = async () => new Response("no es json", { status: 200 });
+test("sendContactMessage oculta los fallos de red y las respuestas sin JSON válido", async () => {
+  const offline = async () => { throw new TypeError("Failed to fetch"); };
+  const notJson = async () => new Response("no es json", { status: 200 });
 
-  await assert.rejects(() => sendContactMessage(validData, { fetchImpl: fakeFetch }));
+  await assert.rejects(() => sendContactMessage(validData, { fetchImpl: offline }), { message: CONTACT_ERROR_MESSAGE });
+  await assert.rejects(() => sendContactMessage(validData, { fetchImpl: notJson }), { message: CONTACT_ERROR_MESSAGE });
 });
 
 test("sendContactMessage rechaza datos incompletos sin llamar a fetch", async () => {

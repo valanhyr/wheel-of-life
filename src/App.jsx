@@ -8,6 +8,7 @@ import { endSession, hasUnsavedProgress, loadSession } from "./data/auth-client.
 import { LegalPage } from "./components/LegalPage";
 import Frontdesk from "./components/Frontdesk.jsx";
 import { useCatalog } from "./data/use-catalog.js";
+import { defaultSelfEval } from "./data/progress-sync.js";
 import { useProgressSync } from "./data/use-progress-sync.js";
 import EvaluationHistory from "./components/EvaluationHistory.jsx";
 import { ContactForm } from "./components/ContactForm";
@@ -568,7 +569,9 @@ export default function App({ initialSession = { status: "checking" } }) {
       loadSession(fetch, controller.signal).then((user) => {
         if (!controller.signal.aborted) setSession(user ? { status: "authenticated", user } : { status: "anonymous" });
       }).catch(() => {
-        if (!controller.signal.aborted) setSession({ status: "error" });
+        if (controller.signal.aborted) return;
+        // Un fallo al revalidar no cierra la sesión: se mantiene la pantalla y la cabecera avisa.
+        setSession((current) => current.status === "authenticated" ? { ...current, refreshError: true } : { status: "error" });
       });
     }
     function onVisibilityChange() {
@@ -734,18 +737,24 @@ export default function App({ initialSession = { status: "checking" } }) {
 
   function reset() {
     setAnswers({});
+    setSelfEval(defaultSelfEval());
     setQIndex(0);
     setOpenSection("quiz");
     setSectionFlow(null);
     setActiveIndex(null);
-    setTransferStatus("");
   }
 
+  const confirmLoss = () => window.confirm(
+    "Tu progreso no está guardado en tu cuenta: se borrarán tus respuestas y percepciones. Puedes cancelar y exportarlo antes. ¿Quieres continuar?",
+  );
+
   async function handleNew() {
+    if (sync.status === "off") {
+      if (hasUnsavedProgress(answers, selfEval) && !confirmLoss()) return;
+      reset();
+    } else if (!await sync.newEvaluation({ confirmLoss })) return;
     setShowHistory(false);
     setTransferStatus("");
-    if (sync.status === "off") { reset(); return; }
-    await sync.newEvaluation();
   }
 
   async function handleOpenEvaluation(id) {
@@ -772,7 +781,7 @@ export default function App({ initialSession = { status: "checking" } }) {
         onNew={handleNew}
         onLogin={handleLogin}
         onLogout={handleLogout}
-        onRetry={() => { setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
+        onRetry={() => { if (!signedIn) setSession({ status: "checking" }); setSessionAttempt((attempt) => attempt + 1); }}
         onHeightChange={setHeaderHeight}
       />
       <input ref={fileInput} type="file" accept=".json,application/json" aria-label="Archivo JSON de progreso" hidden onChange={handleImport} />
@@ -788,7 +797,7 @@ export default function App({ initialSession = { status: "checking" } }) {
       {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
-          <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />
+          <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={handleStartSection} onStartSection={handleStartSection} />
           <PriorityRanking selfEval={selfEval} scores={scores} />
         </div>
 
