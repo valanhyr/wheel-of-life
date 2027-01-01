@@ -651,6 +651,7 @@ ul {
 .account__logout:hover { background: var(--surface-strong); }
 .account__logout:disabled { cursor: wait; opacity: .6; }
 .account__error, .account-error, .account-status { color: var(--text-muted); font-size: .8rem; }
+.app__session-notice { order: 1; flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: .8rem; }
 .account__error { padding: .4rem .6rem; color: #fecaca; }
 
 @media (max-width: 63.99em) {

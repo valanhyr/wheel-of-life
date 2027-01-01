@@ -16,6 +16,8 @@ Corregir cuatro fallos de comportamiento existentes, sin cambiar el cálculo ni 
 
 **Esperado:** si `hasUnsavedProgress(answers, selfEval)`, pedir confirmación indicando que se borrarán respuestas y percepciones y que se puede exportar antes. Al cancelar no cambia nada. Al aceptar, las percepciones vuelven a 5 y se vacían respuestas y navegación. Sin progreso, no se pregunta.
 
+**Actualización 2027-01-01:** «Reiniciar» es ahora «Nueva evaluación» (`2026-12-28-progreso-en-la-cuenta.md`, requisito 5). Si el progreso queda guardado en la cuenta, no se pregunta, porque sigue en el historial. Se pide confirmación cuando el guardado no está activo o ha fallado y hay progreso que se perdería.
+
 ### 3. Fallo al revalidar la sesión
 **Hoy:** al volver a la pestaña se consulta `/api/v1/me`; un fallo de red o 5xx pasa la sesión a `error` y oculta el cuestionario.
 
