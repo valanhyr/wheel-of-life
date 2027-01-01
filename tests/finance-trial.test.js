@@ -41,7 +41,7 @@ test("sin almacenamiento disponible la prueba no falla", () => {
   assert.doesNotThrow(() => clearTrial(blocked));
 });
 
-async function run({ signedIn = false, evaluations = [], stored, search = "" }, check) {
+async function run({ signedIn = false, evaluations = [], listFails = false, stored, search = "" }, check) {
   const window = new Window({ url: `http://127.0.0.1:5173/${search}` });
   if (stored) window.localStorage.setItem(TRIAL_KEY, JSON.stringify(stored));
   window.confirm = () => true;
@@ -51,7 +51,7 @@ async function run({ signedIn = false, evaluations = [], stored, search = "" }, 
     calls.push({ method, url, body: options.body ? JSON.parse(options.body) : undefined });
     if (url === "/api/v1/me") return signedIn ? Response.json({ user }) : new Response(null, { status: 401 });
     if (url === "/api/v1/catalog") return Response.json(catalog);
-    if (url === "/api/v1/evaluations" && method === "GET") return Response.json({ evaluations });
+    if (url === "/api/v1/evaluations" && method === "GET") return listFails ? new Response(null, { status: 503 }) : Response.json({ evaluations });
     if (url === "/api/v1/evaluations") return Response.json({ id: "new" });
     const found = evaluations.find((e) => url.endsWith(`/${e.id}`));
     if (method === "PATCH") return Response.json({});
@@ -153,5 +153,13 @@ test("descartar la prueba la borra sin tocar la cuenta, y no se ofrece si la cue
   const evaluation = { id: "ev", status: "in_progress", catalogVersion: catalog.version.id, createdAt: "2026-12-28T10:00:00.000Z", updatedAt: "2026-12-28T10:00:00.000Z", completedAt: null, answered: 1, perceptions: {}, answers: { [core[0].id]: complete[core[0].id] } };
   await run({ signedIn: true, evaluations: [evaluation], stored: { answers: complete, perception: 7 } }, async ({ host }) => {
     assert.doesNotMatch(host.textContent, /guardadas en este dispositivo/);
+  });
+});
+
+test("si el historial no carga no se ofrece añadir la prueba, porque la cuenta podría tener ya Finanzas", async () => {
+  await run({ signedIn: true, listFails: true, stored: { answers: complete, perception: 7 } }, async ({ window, host }) => {
+    assert.match(host.textContent, /No se pudo guardar tu progreso/);
+    assert.doesNotMatch(host.textContent, /guardadas en este dispositivo/);
+    assert.ok(window.localStorage.getItem(TRIAL_KEY), "la prueba se conserva");
   });
 });

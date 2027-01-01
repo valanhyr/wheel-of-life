@@ -630,7 +630,10 @@ export default function App({ initialSession = { status: "checking" } }) {
   const devStep = devSearch.get("dev-step");
 
   const [showHistory, setShowHistory] = useState(false);
+  const trialTransfer = useRef(null);
   const restoreProgressState = useCallback(({ answers: restoredAnswers, selfEval: restoredSelfEval }) => {
+    // Otra evaluación sustituye la pantalla: un guardado posterior ya no confirma el paso de la prueba de Finanzas.
+    trialTransfer.current = null;
     setAnswers(restoredAnswers);
     setSelfEval(restoredSelfEval);
     setActiveIndex(null);
@@ -645,9 +648,8 @@ export default function App({ initialSession = { status: "checking" } }) {
 
   const [showTrial, setShowTrial] = useState(false);
   const [deviceTrial, setDeviceTrial] = useState(null);
-  const trialTransfer = useRef(null);
   useEffect(() => { setDeviceTrial(loadTrial()); }, [session.status, showTrial]);
-  const canOfferTrial = deviceTrial && Object.keys(deviceTrial.answers).length > 0 && syncEnabled && !syncLoading && !sync.readOnly
+  const canOfferTrial = deviceTrial && Object.keys(deviceTrial.answers).length > 0 && syncEnabled && !syncLoading && sync.status !== "error" && !sync.readOnly
     && !questionsForTier(TIER, TRIAL_AREA).some((q) => answers[q.id] !== undefined);
 
   function discardTrial() {
