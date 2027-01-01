@@ -2,58 +2,150 @@
   "pages": {
     "cookies": {
       "title": "Política de Cookies",
-      "intro": "Esta página explica qué son las cookies y cómo las usamos en Rueda de la Vida.",
-      "effectiveDate": "01 de enero de 2026",
+      "intro": "Esta página explica qué cookies y qué almacenamiento del navegador usa Rueda de la Vida, y para qué.",
+      "effectiveDate": "[PENDIENTE: fecha real de publicación]",
       "sections": [
         {
           "heading": "¿Qué son las cookies?",
-          "content": "Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo cuando visitas nuestra web. Nos ayudan a recordar tus preferencias y a mejorar tu experiencia."
+          "content": "Las cookies son pequeños archivos que un sitio web guarda en tu navegador para recordar información entre una página y otra, por ejemplo que has iniciado sesión. El almacenamiento local del navegador cumple una función parecida."
         },
         {
-          "heading": "Tipos de cookies que usamos",
-          "content": "Usamos cookies técnicas necesarias para el funcionamiento del sitio y cookies opcionales de análisis para comprender cómo interactúas con el contenido."
+          "heading": "Cookies que usamos",
+          "content": "Solo usamos cookies técnicas, necesarias para iniciar sesión con tu cuenta de Google y mantener la sesión abierta. Las emite nuestro propio servidor. [PENDIENTE: nombre, finalidad y duración de cada cookie que emite wol-api]."
         },
         {
-          "heading": "Gestión de cookies",
-          "content": "Puedes aceptar o rechazar las cookies opcionales desde el banner de cookies o configurar tu navegador para bloquearlas."
+          "heading": "Almacenamiento local del navegador",
+          "content": "La pantalla de administración del catálogo, reservada a las personas que gestionan el sitio, guarda en el navegador qué columnas ha elegido ver cada una (clave «wol-frontdesk-columns»). No contiene respuestas del cuestionario. Si usas el cuestionario, la web no guarda tus respuestas en el almacenamiento local ni en cookies."
+        },
+        {
+          "heading": "Cookies que no usamos",
+          "content": "No usamos cookies de análisis ni de publicidad, por eso no verás un aviso para aceptarlas o rechazarlas. Las cookies técnicas necesarias para prestar el servicio que pides no requieren tu consentimiento. Si más adelante incorporamos otras cookies, actualizaremos esta página y te pediremos permiso antes de usarlas."
+        },
+        {
+          "heading": "Sitios de terceros",
+          "content": "Al iniciar sesión pasas por una página de Google, y algunos enlaces llevan a otros sitios, como Amazon o redes sociales. Esos sitios pueden usar sus propias cookies cuando los visitas, según sus políticas."
+        },
+        {
+          "heading": "Cómo borrar o bloquear las cookies",
+          "content": "Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Si bloqueas las cookies técnicas, no podrás iniciar sesión ni usar el cuestionario."
         }
       ]
     },
     "privacidad": {
       "title": "Política de Privacidad",
-      "intro": "Respetamos tu privacidad y te explicamos cómo tratamos tus datos personales.",
-      "effectiveDate": "01 de enero de 2026",
+      "intro": "Te explicamos qué datos personales tratamos cuando usas Rueda de la Vida, incluidas tus respuestas al cuestionario, para qué los usamos y qué derechos tienes.",
+      "effectiveDate": "[PENDIENTE: fecha real de publicación]",
       "sections": [
         {
           "heading": "Responsable del tratamiento",
-          "content": "Rueda de la Vida es el responsable del tratamiento de tus datos personales de acuerdo con esta política."
+          "content": "El responsable del tratamiento de tus datos es [PENDIENTE: nombre y apellidos o razón social], con NIF [PENDIENTE: NIF] y domicilio en [PENDIENTE: domicilio]. Puedes escribir a [PENDIENTE: correo de contacto para privacidad]. [PENDIENTE: datos de contacto del delegado de protección de datos, o eliminar esta frase si no hay obligación de nombrarlo]."
         },
         {
-          "heading": "Datos que recopilamos",
-          "content": "Recopilamos el nombre, correo electrónico y el contenido de los mensajes que envías a través del formulario de contacto, únicamente para responderte."
+          "heading": "Datos de tu cuenta",
+          "content": "Para usar el cuestionario tienes que iniciar sesión con Google. Guardamos un identificador de usuario y el correo electrónico de tu cuenta de Google. No recibimos tu contraseña de Google."
         },
         {
-          "heading": "Derechos",
-          "content": "Tienes derecho a acceder, rectificar y eliminar tus datos, así como a oponerte al tratamiento. Puedes ejercer estos derechos contactando con nosotros."
+          "heading": "Tus respuestas al cuestionario",
+          "content": "Mientras respondes con la sesión iniciada, guardamos en tu cuenta la puntuación que das a cada una de las ocho áreas (salud, emocional, relaciones, familia, trabajo, finanzas, crecimiento y ocio) y tu respuesta a cada pregunta. También guardamos la fecha de cada evaluación, si está en curso o finalizada y la versión del cuestionario. El guardado es automático y conservamos tus evaluaciones anteriores para que puedas consultarlas en «Mis evaluaciones». Si aparece el aviso de que el progreso no se guarda en tu cuenta, las respuestas solo están en la página abierta y se pierden al cerrarla."
+        },
+        {
+          "heading": "Datos especialmente sensibles",
+          "content": "Algunas preguntas tratan sobre tu salud física, tu bienestar emocional, tus relaciones, tu familia y tu situación económica. Tus respuestas pueden revelar datos de salud, que la ley protege de forma especial. Responder es voluntario. Si dejas preguntas puntuables sin responder, no podremos mostrarte la nota de esa área."
+        },
+        {
+          "heading": "Datos del formulario de contacto",
+          "content": "Si nos escribes, tratamos tu nombre, tu correo electrónico, el asunto y el mensaje. Te pedimos que no incluyas datos de salud ni otra información sensible en el mensaje."
+        },
+        {
+          "heading": "Datos técnicos",
+          "content": "Para mostrarte la web y protegerla, nuestro proveedor de alojamiento trata datos técnicos de la conexión, como la dirección IP. [PENDIENTE: confirmar qué registros guarda wol-api y durante cuánto tiempo]."
+        },
+        {
+          "heading": "Para qué usamos tus datos",
+          "content": "Usamos los datos de tu cuenta para identificarte y comprobar que tienes acceso. Usamos tus respuestas para mostrarte tus resultados, guardar tu progreso y permitirte consultar tu historial. Usamos los datos de contacto para responderte. No usamos tus respuestas para mostrarte publicidad."
+        },
+        {
+          "heading": "Base jurídica",
+          "content": "Tratamos los datos de tu cuenta para prestarte el servicio que solicitas (artículo 6.1.b del RGPD). Tratamos tus respuestas con tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD). [PENDIENTE: la aplicación todavía no pide este consentimiento; hay que añadir ese paso antes de publicar este texto]. Tratamos los mensajes de contacto con el consentimiento que das al enviar el formulario (artículo 6.1.a) y los datos técnicos por nuestro interés legítimo en mantener la web segura (artículo 6.1.f)."
+        },
+        {
+          "heading": "Cómo se calculan tus resultados",
+          "content": "Los resultados se calculan automáticamente en tu navegador a partir de tus respuestas. Son orientativos y no se usan para tomar decisiones que tengan efectos legales sobre ti o te afecten de forma similar."
+        },
+        {
+          "heading": "Cuánto tiempo conservamos tus datos",
+          "content": "Datos de la cuenta: [PENDIENTE: plazo]. Evaluaciones y respuestas: [PENDIENTE: plazo]. Mensajes de contacto: [PENDIENTE: plazo]. Después los eliminaremos, salvo que la ley nos obligue a conservarlos bloqueados durante más tiempo."
+        },
+        {
+          "heading": "Quién puede acceder a tus datos",
+          "content": "No vendemos tus datos. Cloudflare aloja la web, el servidor y la base de datos y los trata por cuenta nuestra. Google interviene cuando inicias sesión y trata esos datos según su propia política de privacidad. [PENDIENTE: otros proveedores, por ejemplo el que entrega los mensajes de contacto, o eliminar esta frase si no hay]. También podremos comunicar datos cuando una ley nos obligue."
+        },
+        {
+          "heading": "Transferencias internacionales",
+          "content": "Cloudflare y Google pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. [PENDIENTE: garantía aplicable a cada proveedor, como el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo, y región donde se guarda la base de datos]."
+        },
+        {
+          "heading": "Archivo de progreso que descargas",
+          "content": "Con «Exportar progreso» descargas en tu dispositivo un archivo con tus respuestas y tus puntuaciones. El archivo no está cifrado: cualquiera que lo abra podrá leerlo. Guárdalo en un lugar privado. Si lo importas con la sesión iniciada, su contenido puede guardarse en tu cuenta."
+        },
+        {
+          "heading": "Tus derechos",
+          "content": "Puedes pedirnos acceder a tus datos, rectificarlos, suprimirlos, limitar su tratamiento, oponerte a él y recibirlos en un formato que puedas llevar a otro servicio. También puedes retirar tu consentimiento en cualquier momento, sin que eso afecte a lo tratado antes. Para borrar tu cuenta o tus evaluaciones, o ejercer cualquier otro derecho, escribe a [PENDIENTE: correo de contacto para privacidad]. Te responderemos en el plazo de un mes, que la ley permite ampliar en casos complejos."
+        },
+        {
+          "heading": "Reclamaciones",
+          "content": "Si crees que no hemos tratado bien tus datos, puedes presentar una reclamación ante la Agencia Española de Protección de Datos en www.aepd.es."
+        },
+        {
+          "heading": "Menores de edad",
+          "content": "Rueda de la Vida está dirigida a personas de [PENDIENTE: edad mínima; en España, el consentimiento propio para tratar datos se admite desde los 14 años] años o más. Si tienes menos edad, no uses el cuestionario."
+        },
+        {
+          "heading": "Cambios en esta política",
+          "content": "Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. Si el cambio afecta al uso de tus respuestas, te avisaremos antes y, cuando haga falta, volveremos a pedirte el consentimiento."
         }
       ]
     },
     "aviso-legal": {
       "title": "Aviso Legal",
-      "intro": "Este aviso legal regula el uso del sitio web Rueda de la Vida.",
-      "effectiveDate": "01 de enero de 2026",
+      "intro": "Este aviso legal identifica a quien ofrece el sitio web Rueda de la Vida y regula su uso.",
+      "effectiveDate": "[PENDIENTE: fecha real de publicación]",
       "sections": [
         {
-          "heading": "Información general",
-          "content": "El sitio web Rueda de la Vida tiene como propósito ofrecer herramientas de autoconocimiento y planificación personal a través del test de la Rueda de la Vida."
+          "heading": "Titular del sitio",
+          "content": "El titular de este sitio web es [PENDIENTE: nombre y apellidos o razón social], con NIF [PENDIENTE: NIF] y domicilio en [PENDIENTE: domicilio]. Correo electrónico: [PENDIENTE: correo de contacto]. [PENDIENTE: datos de inscripción en el Registro Mercantil, o eliminar esta frase si no procede]."
+        },
+        {
+          "heading": "Finalidad del sitio",
+          "content": "Rueda de la Vida ofrece un cuestionario de autoconocimiento sobre ocho áreas de la vida, con resultados orientativos y propuestas de reflexión. Para usarlo hay que iniciar sesión con una cuenta de Google autorizada."
+        },
+        {
+          "heading": "Los resultados no son un diagnóstico",
+          "content": "Los resultados son orientativos. No son un diagnóstico médico ni psicológico, ni asesoramiento financiero, y no sustituyen el consejo de un profesional cualificado. Si te preocupa tu salud o tu bienestar emocional, consulta con un profesional sanitario. En una emergencia, llama al 112."
+        },
+        {
+          "heading": "Uso del sitio",
+          "content": "Te comprometes a usar el sitio de forma lícita, a no intentar acceder a cuentas o datos de otras personas y a no interferir en su funcionamiento."
+        },
+        {
+          "heading": "Enlaces de afiliación",
+          "content": "Algunos enlaces a libros del pie de página llevan a Amazon. Como afiliados de Amazon, podemos recibir una comisión por las compras que cumplan los requisitos, sin coste adicional para ti."
+        },
+        {
+          "heading": "Enlaces a otros sitios",
+          "content": "El sitio enlaza a páginas de terceros, como redes sociales o recursos sobre finanzas. No controlamos su contenido ni sus políticas."
         },
         {
           "heading": "Propiedad intelectual",
-          "content": "Todos los contenidos, diseños y códigos de este sitio son propiedad de Rueda de la Vida o de sus respectivos titulares."
+          "content": "Los textos, el diseño y el código de este sitio pertenecen a su titular o a quienes le han autorizado a usarlos. No puedes reproducirlos ni distribuirlos sin permiso, salvo en los casos que permite la ley."
         },
         {
-          "heading": "Limitación de responsabilidad",
-          "content": "Los resultados del test son orientativos y no sustituyen el consejo de un profesional cualificado."
+          "heading": "Protección de datos",
+          "content": "Puedes consultar cómo tratamos tus datos en la Política de Privacidad y qué cookies usamos en la Política de Cookies. Ambas están enlazadas en el pie de página."
+        },
+        {
+          "heading": "Ley aplicable",
+          "content": "Este aviso se rige por la ley española. Si eres consumidor, conservas los derechos y los tribunales que te reconozca la ley de tu lugar de residencia."
         }
       ]
     }
