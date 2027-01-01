@@ -11,7 +11,7 @@
         },
         {
           "heading": "Cookies que usamos",
-          "content": "Solo usamos cookies técnicas, necesarias para iniciar sesión con tu cuenta de Google y mantener la sesión abierta. Las emite nuestro propio servidor. [PENDIENTE: nombre, finalidad y duración de cada cookie que emite wol-api]."
+          "content": "Solo usamos cookies técnicas, necesarias para iniciar sesión con tu cuenta de Google y mantener la sesión abierta. Las emite nuestro propio servidor y son dos. «__Host-wol_oauth» protege el inicio de sesión mientras pasas por Google y dura como máximo 10 minutos. «__Host-wol_session» mantiene tu sesión abierta y dura 7 días, o hasta que cierras la sesión."
         },
         {
           "heading": "Almacenamiento local del navegador",
@@ -42,11 +42,11 @@
         },
         {
           "heading": "Datos de tu cuenta",
-          "content": "Para usar el cuestionario tienes que iniciar sesión con Google. Guardamos un identificador de usuario y el correo electrónico de tu cuenta de Google. No recibimos tu contraseña de Google."
+          "content": "Para usar el cuestionario tienes que iniciar sesión con Google. Guardamos el correo electrónico y el identificador de tu cuenta de Google, un identificador propio, la fecha de alta, tu tipo de acceso (usuario o administrador) y los datos necesarios para mantener tu sesión. No pedimos a Google tu nombre ni tu foto, y no recibimos tu contraseña. El acceso está limitado a una lista de correos autorizados, así que también guardamos el correo de quienes están en esa lista aunque todavía no hayan entrado."
         },
         {
           "heading": "Tus respuestas al cuestionario",
-          "content": "Mientras respondes con la sesión iniciada, guardamos en tu cuenta la puntuación que das a cada una de las ocho áreas (salud, emocional, relaciones, familia, trabajo, finanzas, crecimiento y ocio) y tu respuesta a cada pregunta. También guardamos la fecha de cada evaluación, si está en curso o finalizada y la versión del cuestionario. El guardado es automático y conservamos tus evaluaciones anteriores para que puedas consultarlas en «Mis evaluaciones». Si aparece el aviso de que el progreso no se guarda en tu cuenta, las respuestas solo están en la página abierta y se pierden al cerrarla."
+          "content": "Mientras respondes con la sesión iniciada, guardamos en tu cuenta la puntuación que das a cada una de las ocho áreas (salud, emocional, relaciones, familia, trabajo, finanzas, crecimiento y ocio) y tu respuesta a cada pregunta. También guardamos cuándo se creó, se modificó y se finalizó cada evaluación, y la versión del cuestionario. No guardamos los resultados, que se calculan cada vez a partir de tus respuestas. El guardado es automático y conservamos tus evaluaciones anteriores para que puedas consultarlas en «Mis evaluaciones». Si aparece el aviso de que el progreso no se guarda en tu cuenta, las respuestas solo están en la página abierta y se pierden al cerrarla."
         },
         {
           "heading": "Datos especialmente sensibles",
@@ -58,7 +58,7 @@
         },
         {
           "heading": "Datos técnicos",
-          "content": "Para mostrarte la web y protegerla, nuestro proveedor de alojamiento trata datos técnicos de la conexión, como la dirección IP. [PENDIENTE: confirmar qué registros guarda wol-api y durante cuánto tiempo]."
+          "content": "Para mostrarte la web y protegerla, nuestro proveedor de alojamiento trata datos técnicos de la conexión, como la dirección IP. Nuestra aplicación no crea registros propios con esos datos ni con tus respuestas. [PENDIENTE: registros activados en la cuenta de Cloudflare y su duración, o eliminar esta frase si no hay]."
         },
         {
           "heading": "Para qué usamos tus datos",
@@ -74,11 +74,11 @@
         },
         {
           "heading": "Cuánto tiempo conservamos tus datos",
-          "content": "Datos de la cuenta: [PENDIENTE: plazo]. Evaluaciones y respuestas: [PENDIENTE: plazo]. Mensajes de contacto: [PENDIENTE: plazo]. Después los eliminaremos, salvo que la ley nos obligue a conservarlos bloqueados durante más tiempo."
+          "content": "La sesión caduca a los 7 días. Datos de la cuenta: [PENDIENTE: plazo]. Evaluaciones y respuestas: [PENDIENTE: plazo]. Mensajes de contacto: [PENDIENTE: plazo]. Después los eliminaremos, salvo que la ley nos obligue a conservarlos bloqueados durante más tiempo."
         },
         {
           "heading": "Quién puede acceder a tus datos",
-          "content": "No vendemos tus datos. Cloudflare aloja la web, el servidor y la base de datos y los trata por cuenta nuestra. Google interviene cuando inicias sesión y trata esos datos según su propia política de privacidad. [PENDIENTE: otros proveedores, por ejemplo el que entrega los mensajes de contacto, o eliminar esta frase si no hay]. También podremos comunicar datos cuando una ley nos obligue."
+          "content": "No vendemos tus datos. Cloudflare aloja la web, el servidor y la base de datos y los trata por cuenta nuestra. Google interviene cuando inicias sesión y trata esos datos según su propia política de privacidad. [PENDIENTE: proveedor que entregue los mensajes de contacto, cuando el formulario funcione, o eliminar esta frase si no hay]. También podremos comunicar datos cuando una ley nos obligue."
         },
         {
           "heading": "Transferencias internacionales",

@@ -22,16 +22,19 @@ De la propietaria:
 2. Plazos de conservación de cuentas, sesiones y mensajes.
 3. Si habrá analítica. Por defecto, no.
 
-Del repositorio `wol-api`, no revisado en este análisis:
-4. Cookies emitidas: nombre, finalidad y duración.
-5. Datos guardados de cada usuario y destino de los mensajes de contacto.
-6. Proveedores que intervienen, además de Google y Cloudflare.
+Del repositorio `wol-api` (revisado el 2027-01-01 en `ed48dc5`):
+4. Cookies: `__Host-wol_oauth` (10 minutos) y `__Host-wol_session` (7 días). Ambas son técnicas.
+5. Datos: `google_sub`, email, rol y fecha de alta; lista `allowed_emails`; sesiones (solo el hash del token); evaluaciones con percepciones, respuestas y fechas. No se guardan resultados. Nada se borra por antigüedad, salvo las sesiones caducadas.
+6. Proveedores: solo Google y Cloudflare (Workers y D1). El código no escribe registros. La región de D1 no está fijada en la configuración.
+7. No existe `/api/v1/contacto`, así que el formulario de contacto no entrega mensajes con el destino por defecto.
+8. Existe `DELETE /api/v1/evaluations/:id`, que la web no usa. No hay ruta para borrar la cuenta.
 
 ## Requisitos
 
 1. **Cookies:** listar solo las cookies reales. Sin analítica, eliminar las menciones a análisis y banner.
 2. **Privacidad:** cubrir login y contacto con datos tratados, finalidad, base jurídica, conservación, destinatarios, transferencias internacionales si las hay, derechos y cómo ejercerlos, y reclamación ante la autoridad de control.
 3. **Respuestas del cuestionario:** explicar que se guardan en la cuenta mientras se responde (`/api/v1/evaluations`), que hay historial y que el archivo exportado no está cifrado. Pueden revelar datos de salud (artículo 9 del RGPD): indicar la base jurídica y que responder es voluntario.
+   - Cuando se publique la prueba de Finanzas sin registro (pedida el 2027-01-01, se desarrolla aparte), añadir que esas respuestas se guardan solo en el dispositivo: clave usada, cómo borrarlas y qué ocurre con ellas al registrarse. Corregir a la vez las frases que dicen que siempre hay que iniciar sesión y que no se usa el almacenamiento local para respuestas.
 4. **Aviso legal:** identificar al titular y mencionar los enlaces de afiliación de Amazon del pie.
 5. Actualizar `effectiveDate` con la fecha real de publicación.
 6. Mantener el formato JSON y las rutas `/cookies`, `/privacidad` y `/aviso-legal`.
