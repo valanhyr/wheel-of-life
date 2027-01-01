@@ -28,6 +28,10 @@ En Cloudflare Pages, configura un Service Binding llamado `WOL_API` hacia el Wor
 
 La cabecera muestra «Iniciar sesión» cuando no hay una sesión activa y el nombre anterior a `@` cuando Google ha verificado el email. Las sesiones antiguas sin email muestran «Mi cuenta» hasta el siguiente inicio de sesión. Si hay progreso en memoria, la aplicación avisa antes de salir hacia Google; se puede exportar primero. Cerrar sesión no borra el progreso actual.
 
+## Versión Esencial
+
+La aplicación recorre las 96 preguntas de nivel `core` (12 por área, tres por dimensión) y calcula la nota solo con ellas. Finanzas se puede probar sin cuenta, con las respuestas solo en `localStorage` (`src/data/finance-trial.js`); las demás áreas exigen iniciar sesión y se guardan en la cuenta. Las preguntas `extended`, la prioridad, el contexto y las señales se conservan en el código, sin acceso desde la aplicación; lo que sigue sobre 22 puntuables describe ese banco completo. Los libros de cada área están en `src/data/area-resources.json`; los de Finanzas, en sus rutas. Spec: `docs/superpowers/specs/2026-11-28-v1-esencial.md`.
+
 ## Datos y cálculo
 
 - `src/data/questions.json`: ocho áreas y 216 preguntas. Cada área aporta 22 puntuables con factores transversales, 1 de prioridad y 4 de contexto.
@@ -72,7 +76,7 @@ La brecha visible conserva el sentido de la aplicación: resultado menos percepc
 
 Los textos de Salud y Emocional describen experiencias cotidianas de cuidado y bienestar, sin diagnóstico clínico. El contexto de cada bloque permite recoger cambios recientes, límites de recursos y preocupaciones. Familia admite como referencia la familia elegida y contempla la distancia sin convertir más contacto en un objetivo obligatorio.
 
-Las respuestas permanecen en memoria durante la sesión. La navegación usa «Siguiente» para permitir revisar cada selección antes de continuar.
+La navegación usa «Siguiente» para permitir revisar cada selección antes de continuar.
 
 ## Verificación
 

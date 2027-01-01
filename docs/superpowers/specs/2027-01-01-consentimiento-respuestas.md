@@ -22,8 +22,10 @@ Las respuestas pueden revelar datos de salud. No se guarda ninguna en la cuenta 
    cierra el permiso. El registro del permiso cerrado se conserva para poder demostrarlo.
 7. Si no se puede comprobar o registrar el permiso, se avisa, no se guarda nada y se puede reintentar o continuar sin guardar.
 8. Si en la misma pestaña entra otra cuenta, lo respondido por la anterior se descarta.
+9. La prueba de Finanzas del dispositivo solo se ofrece para la cuenta después de aceptar, y solo se sube si la persona pulsa
+   "Añadir a mi cuenta".
 
 ## Criterios de aceptación
 
-- Tests del cliente y de la aplicación completa para los requisitos 1, 2 y 4 a 8.
+- Tests del cliente y de la aplicación completa para los requisitos 1, 2 y 4 a 9.
 - `npm test` y `npm run build` pasan.

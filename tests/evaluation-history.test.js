@@ -17,7 +17,7 @@ const list = [
 test("el historial muestra cada estado: cargando, error, vacío y lista", async () => {
   await withServer(async (server) => {
     const { EvaluationHistoryView } = await server.ssrLoadModule("/src/components/EvaluationHistory.jsx");
-    const render = (props) => renderToStaticMarkup(React.createElement(EvaluationHistoryView, { total: 224, ...props }));
+    const render = (props) => renderToStaticMarkup(React.createElement(EvaluationHistoryView, props));
 
     assert.match(render({ state: { status: "loading" } }), /Cargando tu historial/);
     const failed = render({ state: { status: "error", message: "No se pudo cargar tu historial." } });
@@ -29,8 +29,8 @@ test("el historial muestra cada estado: cargando, error, vacío y lista", async 
     const html = render({ state: { status: "ready", evaluations: list }, currentId: "b" });
     assert.equal((html.match(/<li/g) ?? []).length, 2);
     assert.match(html, /2026/);
-    assert.match(html, /224 de 224 respuestas/);
-    assert.match(html, /1 de 224 respuestas/);
+    assert.match(html, /224 respuestas guardadas/);
+    assert.match(html, /1 respuesta guardada/);
     assert.match(html, />Finalizada</);
     assert.match(html, />En curso</);
     assert.match(html, /Abierta ahora/);
@@ -40,14 +40,14 @@ test("el historial muestra cada estado: cargando, error, vacío y lista", async 
 test("cada evaluación se abre con su botón y la actual no se puede reabrir", async () => {
   await withServer(async (server) => {
     const { EvaluationHistoryView } = await server.ssrLoadModule("/src/components/EvaluationHistory.jsx");
-    const html = renderToStaticMarkup(React.createElement(EvaluationHistoryView, { total: 224, state: { status: "ready", evaluations: list }, currentId: "b" }));
+    const html = renderToStaticMarkup(React.createElement(EvaluationHistoryView, { state: { status: "ready", evaluations: list }, currentId: "b" }));
     assert.equal((html.match(/>Ver resultados</g) ?? []).length, 1, "la finalizada se consulta");
     assert.match(html, /aria-label="Abrir evaluación del[^"]*"/);
     const current = html.slice(html.indexOf('data-evaluation="b"'), html.indexOf("</li>", html.indexOf('data-evaluation="b"')));
     assert.match(current, /disabled/);
     const other = html.slice(html.indexOf('data-evaluation="c"'), html.indexOf("</li>", html.indexOf('data-evaluation="c"')));
     assert.doesNotMatch(other, /disabled/);
-    const inProgressOther = renderToStaticMarkup(React.createElement(EvaluationHistoryView, { total: 224, state: { status: "ready", evaluations: list }, currentId: null }));
+    const inProgressOther = renderToStaticMarkup(React.createElement(EvaluationHistoryView, { state: { status: "ready", evaluations: list }, currentId: null }));
     assert.match(inProgressOther, />Continuar</);
   });
 });

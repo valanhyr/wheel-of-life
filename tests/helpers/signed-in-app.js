@@ -7,7 +7,7 @@ import { CONSENT_VERSION } from "../../src/data/consent-client.js";
 
 export const catalog = JSON.parse(readFileSync(new URL("../fixtures/catalog-api.json", import.meta.url), "utf8"));
 export const user = { id: "u1", email: "ana@example.com" };
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function run(check) {
   const window = new Window({ url: "http://127.0.0.1:5173/" });
