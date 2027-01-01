@@ -54,7 +54,7 @@
 .resource-route__item p { margin-top: .55rem; line-height: 1.5; }
 .resource-route__meta, .resource-route__disclaimer { color: var(--text-muted); font-size: .875rem; }
 .resource-route__actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
-.resource-route__actions a { color: #67e8f9; text-underline-offset: .2rem; }
+.resource-route__actions a { color: var(--accent-1); text-underline-offset: .2rem; }
 .resource-route__actions button { font-size: .85rem; }
 .resource-route__dismissed { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; color: var(--text-muted); }
 .resource-route__clear { margin-top: .65rem; }
@@ -1911,3 +1911,17 @@ article.frontdesk .btn--ghost.is-active { border-color: var(--ff-accent); backgr
 .book-link:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 3px; }
 .next-step { display: grid; gap: .6rem; }
 .next-step > * { margin: 0; }
+
+/* ------------------------------------------------- prueba de Finanzas */
+
+.welcome__trial { display: grid; gap: .6rem; justify-items: start; }
+.trial { display: grid; gap: 1rem; width: min(100%, 48rem); margin: var(--gap) auto; padding-inline: var(--pad); }
+.trial > * { min-width: 0; }
+.trial__bar { display: grid; gap: .5rem; }
+.trial__bar p { margin: 0; }
+.trial__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.trial-invite { display: grid; gap: .8rem; justify-items: start; padding: 1.25rem; line-height: 1.6; }
+.trial-invite > * { margin: 0; }
+.trial-invite__title { font-size: 1.2rem; font-weight: 700; }
+.trial-invite__link { display: inline-flex; align-items: center; text-decoration: none; }
+.trial-offer { display: grid; gap: .6rem; margin-block: .75rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }

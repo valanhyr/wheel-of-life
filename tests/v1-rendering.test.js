@@ -36,9 +36,10 @@ test("el resultado Esencial muestra foco, una acción y libros, sin lecturas del
     for (const [index, area] of areas.entries()) {
       const html = render(SectionSummary, { area, score: scores[index], perception: 5, answers, onBack() {} });
       for (const text of [...area.dimensions, "Primer foco:", "Una acción para empezar", "Percepción vs resultado", "Brecha"]) assert.ok(html.includes(text), `${area.id}: ${text}`);
-      for (const text of ["Señales provisionales", "Tu contexto y prioridades", "Prioridad de esta área", "Tu preocupación principal", "Rutas para avanzar"]) assert.ok(!html.includes(text), `${area.id}: ${text}`);
+      for (const text of ["Señales provisionales", "Tu contexto y prioridades", "Prioridad de esta área", "Tu preocupación principal"]) assert.ok(!html.includes(text), `${area.id}: ${text}`);
       assert.equal(count(html, /data-action/g), 1);
-      assert.equal(count(html, /data-book/g), resources[area.id].length);
+      assert.equal(count(html, /data-book/g), resources[area.id]?.length ?? 0);
+      assert.equal(html.includes("Rutas para avanzar"), area.id === "finanzas", "solo Finanzas tiene rutas con recursos");
       assert.ok(!html.includes("NaN"));
     }
   });
@@ -91,8 +92,8 @@ test("el ranking muestra como máximo tres prioridades", async () => {
   });
 });
 
-test("cada área tiene dos o tres libros con enlace https y fecha de revisión", () => {
-  assert.deepEqual(Object.keys(resources).sort(), areas.map(({ id }) => id).sort());
+test("cada área salvo Finanzas, que tiene sus rutas, ofrece dos o tres libros con enlace https y fecha de revisión", () => {
+  assert.deepEqual([...Object.keys(resources), "finanzas"].sort(), areas.map(({ id }) => id).sort());
   const books = Object.values(resources).flat();
   for (const list of Object.values(resources)) assert.ok(list.length >= 2 && list.length <= 3);
   assert.equal(new Set(books.map(({ url }) => url)).size, books.length);

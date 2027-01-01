@@ -23,6 +23,7 @@ import {
   questionsForTier,
 } from "./data/scoring";
 import areaBooks from "./data/area-resources.json";
+import { clearTrial, loadTrial, saveTrial, TRIAL_AREA } from "./data/finance-trial.js";
 
 /** Nivel del cuestionario que recorre la aplicación; el extendido se conserva sin acceso público. */
 const TIER = "core";
@@ -364,7 +365,7 @@ export function SectionSelfEval({ area, value, onChange, onStart }) {
   );
 }
 
-export function SectionSummary({ area, score, perception, onBack, answers, tier = TIER }) {
+export function SectionSummary({ area, score, perception, onBack, backLabel = "Volver a la rueda", answers, tier = TIER }) {
   const result = detailedResult(area.id, answers, perception, tier);
   const extended = tier === "extended";
 
@@ -373,10 +374,10 @@ export function SectionSummary({ area, score, perception, onBack, answers, tier 
       <h3 className="section-summary__title">Resultado de {area.name}</h3>
       <AreaDetail result={result} areaName={area.name} tier={tier} />
       {!extended && result.complete && <AreaNextStep area={area} score={result.score} />}
-      {extended && area.id === "finanzas" && result.complete && <FinanceRecommendations result={result} answers={answers} />}
+      {area.id === "finanzas" && result.complete && <FinanceRecommendations result={result} answers={extended ? answers : {}} defaultRoute={extended ? null : "grow"} />}
       <AreaSummaryBlock area={area} score={score} perception={perception} detail={result} />
       <button type="button" className="btn btn--ghost" onClick={onBack}>
-        Volver a la rueda
+        {backLabel}
       </button>
     </article>
   );
@@ -488,6 +489,93 @@ export function PriorityRanking({ selfEval, scores }) {
   );
 }
 
+/* ----------------------------------------------------- prueba de Finanzas */
+
+/** Finanzas completa sin cuenta. Las respuestas no salen del navegador. */
+export function FinanceTrial({ onExit, onLogin }) {
+  const areaIndex = areas.findIndex(({ id }) => id === TRIAL_AREA);
+  const area = areas[areaIndex];
+  const trialQuestions = questionsForTier(TIER, TRIAL_AREA);
+  const nextOpen = (answers) => trialQuestions.findIndex((q) => answers[q.id] === undefined);
+  const [progress, setProgress] = useState(() => loadTrial() ?? { answers: {}, perception: 5 });
+  const [flow, setFlow] = useState(() => {
+    const answered = Object.keys(progress.answers).length;
+    return answered === 0 ? "intro" : nextOpen(progress.answers) === -1 ? "summary" : "questions";
+  });
+  const [qIndex, setQIndex] = useState(() => Math.max(0, nextOpen(progress.answers)));
+  const [stored, setStored] = useState(true);
+  const score = detailedResult(TRIAL_AREA, progress.answers, progress.perception, TIER).score;
+
+  function update(next) {
+    setProgress(next);
+    setStored(saveTrial(next));
+  }
+
+  function handleStep(step) {
+    if (step === "initial") setFlow("intro");
+    else if (step === "result") setFlow("summary");
+    else {
+      setQIndex(Math.max(0, nextOpen(progress.answers)));
+      setFlow("questions");
+    }
+  }
+
+  function handleClear() {
+    if (!window.confirm("¿Borrar de este dispositivo tus respuestas de la prueba? No se pueden recuperar.")) return;
+    clearTrial();
+    setProgress({ answers: {}, perception: 5 });
+    setQIndex(0);
+    setFlow("intro");
+  }
+
+  return (
+    <main className="trial" aria-label="Prueba de Finanzas">
+      <div className="trial__bar">
+        {stored
+          ? <p className="hint">Estás probando Finanzas sin cuenta. Tus respuestas se guardan solo en este dispositivo, sin cifrar.</p>
+          : <p className="hint" role="alert">Este navegador no permite guardar: perderás tus respuestas al cerrar la página.</p>}
+        <div className="trial__actions">
+          <button type="button" className="header-link" onClick={onExit}>Volver al inicio</button>
+          {Object.keys(progress.answers).length > 0 && <button type="button" className="header-link" onClick={handleClear}>Borrar mis respuestas</button>}
+        </div>
+      </div>
+      <SectionStepper area={area} step={flow === "questions" ? "quiz" : flow === "summary" ? "result" : "initial"} complete={score != null} onStep={handleStep} />
+      {flow === "intro" ? <SectionIntro area={area} onStart={() => setFlow("selfeval")} />
+        : flow === "selfeval" ? <SectionSelfEval area={area} value={progress.perception} onChange={(perception) => update({ ...progress, perception })} onStart={() => handleStep("quiz")} />
+        : flow === "questions" ? <Quiz qIndex={qIndex} setQIndex={setQIndex} answers={progress.answers} onAnswer={(id, value) => update({ ...progress, answers: { ...progress.answers, [id]: value } })} onDone={() => setFlow("summary")} areaIndex={areaIndex} />
+        : <>
+          <SectionSummary area={area} score={score} perception={progress.perception} answers={progress.answers} onBack={onExit} backLabel="Volver al inicio" />
+          <TrialInvite onLogin={onLogin} />
+        </>}
+    </main>
+  );
+}
+
+function TrialInvite({ onLogin }) {
+  const names = areas.filter(({ id }) => id !== TRIAL_AREA).map(({ name }) => name);
+  return (
+    <section className="trial-invite ui-panel" aria-label="Regístrate">
+      <h2 className="trial-invite__title">Regístrate para continuar con las demás áreas</h2>
+      <p>Finanzas es una de las ocho áreas de tu rueda. Con una cuenta puedes completar también {new Intl.ListFormat("es").format(names)}, ver por cuál empezar y guardar tu progreso.</p>
+      <p className="hint">Te registras con tu cuenta de Google. Después podrás elegir si añades a ella las respuestas de esta prueba.</p>
+      <a className="btn trial-invite__link" href="/api/v1/auth/google" onClick={onLogin}>Registrarme con Google</a>
+    </section>
+  );
+}
+
+/** Ofrece pasar la prueba del dispositivo a la cuenta. Nada se sube sin que la persona lo pida. */
+function TrialOffer({ onAdd, onDiscard }) {
+  return (
+    <div className="trial-offer" role="status">
+      <p>Hay respuestas de Finanzas guardadas en este dispositivo. ¿Quieres añadirlas a tu cuenta?</p>
+      <div className="trial__actions">
+        <button type="button" className="btn" onClick={onAdd}>Añadir a mi cuenta</button>
+        <button type="button" className="btn btn--ghost" onClick={onDiscard}>Descartar</button>
+      </div>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------- app */
 
 /** Estado del guardado en la cuenta, aviso de solo lectura y botón para finalizar la evaluación. */
@@ -553,6 +641,34 @@ export default function App({ initialSession = { status: "checking" } }) {
   const syncEnabled = session.status === "authenticated" && !devAuth && catalog.status === "ready";
   const sync = useProgressSync({ enabled: syncEnabled, catalogId: catalog.catalogId, answers, selfEval, apply: restoreProgressState });
   const syncLoading = sync.status === "loading" || (syncEnabled && sync.status === "off");
+
+  const [showTrial, setShowTrial] = useState(false);
+  const [deviceTrial, setDeviceTrial] = useState(null);
+  const trialTransfer = useRef(null);
+  useEffect(() => { setDeviceTrial(loadTrial()); }, [session.status, showTrial]);
+  const canOfferTrial = deviceTrial && Object.keys(deviceTrial.answers).length > 0 && syncEnabled && !syncLoading && !sync.readOnly
+    && !questionsForTier(TIER, TRIAL_AREA).some((q) => answers[q.id] !== undefined);
+
+  function discardTrial() {
+    clearTrial();
+    setDeviceTrial(null);
+  }
+
+  function addTrialToAccount() {
+    // Con otro guardado ya hecho o en marcha hay que esperar a que empiece el que lleva estas respuestas.
+    trialTransfer.current = sync.status === "idle" ? "saving" : "pending";
+    setAnswers((current) => ({ ...current, ...deviceTrial.answers }));
+    handleSelf(areas.findIndex(({ id }) => id === TRIAL_AREA), deviceTrial.perception);
+  }
+
+  // La copia del dispositivo se borra solo cuando la cuenta confirma que la ha guardado.
+  useEffect(() => {
+    if (trialTransfer.current === "pending" && sync.status === "saving") trialTransfer.current = "saving";
+    else if (trialTransfer.current === "saving" && sync.status === "saved") {
+      trialTransfer.current = null;
+      discardTrial();
+    }
+  }, [sync.status]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -791,10 +907,11 @@ export default function App({ initialSession = { status: "checking" } }) {
           ? "El archivo JSON contiene tus respuestas y no está cifrado. Guárdalo en un lugar privado; en este momento el progreso no se guarda en tu cuenta."
           : "Tu progreso se guarda en tu cuenta mientras respondes. El archivo JSON es una copia de seguridad: contiene tus respuestas y no está cifrado, guárdalo en un lugar privado."}</p>
         <p role="status" aria-live="polite">{transferStatus}</p>
+        {canOfferTrial && <TrialOffer onAdd={addTrialToAccount} onDiscard={discardTrial} />}
         <SaveStatus sync={sync} canFinish={allAreasScored} onFinish={handleFinish} onNew={handleNew} />
       </div>}
 
-      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : session.status === "anonymous" ? <Welcome denied={loginDenied} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
+      {isFrontdeskRoute ? <Frontdesk /> : isLegalRoute ? <LegalPage slug={legalSlug} /> : isContactRoute ? <ContactForm /> : showTrial && !signedIn ? <FinanceTrial onExit={() => setShowTrial(false)} onLogin={handleLogin} /> : session.status === "anonymous" ? <Welcome denied={loginDenied} onTrial={() => setShowTrial(true)} trialStarted={Boolean(deviceTrial && Object.keys(deviceTrial.answers).length)} /> : !signedIn ? null : catalog.status === "loading" || syncLoading ? <p className="hint" role="status">Cargando cuestionario…</p> : showHistory ? <EvaluationHistory currentId={sync.evaluationId} onOpen={handleOpenEvaluation} onClose={() => setShowHistory(false)} /> : showEditor && LocalQuestionEditor ? <React.Suspense fallback={<p className="hint">Cargando editor local…</p>}><LocalQuestionEditor onClose={() => setShowEditor(false)} /></React.Suspense> :
       <main className={`layout${activeIndex != null ? " is-focus" : ""}`}>
         <div className="layout__wheel">
           <Wheel selfEval={selfEval} scores={scores} activeIndex={activeIndex} onSelect={setActiveIndex} onStartSection={handleStartSection} />

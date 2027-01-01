@@ -26,9 +26,9 @@ function ResourceList({ title, resources, onDismiss, dismissed, onRestore }) {
   </div>;
 }
 
-export default function FinanceRecommendations({ result, answers }) {
+export default function FinanceRecommendations({ result, answers, defaultRoute = null }) {
   const suggestion = suggestFinanceRoute(result, answers);
-  const [choice, setChoice] = useState(suggestion.id);
+  const [choice, setChoice] = useState(suggestion.id ?? defaultRoute);
   const [dismissed, setDismissed] = useState([]);
   const [chosenStep, setChosenStep] = useState(null);
   if (!result?.complete) return null;
@@ -63,6 +63,6 @@ export default function FinanceRecommendations({ result, answers }) {
       </li>)}</ul>
     </aside>}
     <p className="resource-route__disclaimer">Sugerencias orientativas; no constituyen asesoramiento profesional ni garantizan resultados. Los enlaces te llevan a sitios externos: consulta allí precios, disponibilidad, registro y privacidad antes de compartir datos. Los materiales de origen español pueden incluir ejemplos no aplicables a tu país.</p>
-    {!reportEmail && <p className="hint">El correo para reportar recursos aún no está configurado.</p>}
+    {import.meta.env.DEV && !reportEmail && <p className="hint">El correo para reportar recursos aún no está configurado.</p>}
   </section>;
 }

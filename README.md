@@ -30,7 +30,7 @@ La cabecera muestra «Iniciar sesión» cuando no hay una sesión activa y el no
 
 ## Versión Esencial
 
-La aplicación recorre las 96 preguntas de nivel `core` (12 por área, tres por dimensión) y calcula la nota solo con ellas. Exige iniciar sesión y guarda el progreso en la cuenta. Las preguntas `extended`, la prioridad, el contexto, las señales y las rutas de Finanzas se conservan en el código, sin acceso desde la aplicación; lo que sigue sobre 22 puntuables describe ese banco completo. Los libros de cada área están en `src/data/area-resources.json`. Spec: `docs/superpowers/specs/2026-11-28-v1-esencial.md`.
+La aplicación recorre las 96 preguntas de nivel `core` (12 por área, tres por dimensión) y calcula la nota solo con ellas. Finanzas se puede probar sin cuenta, con las respuestas solo en `localStorage` (`src/data/finance-trial.js`); las demás áreas exigen iniciar sesión y se guardan en la cuenta. Las preguntas `extended`, la prioridad, el contexto y las señales se conservan en el código, sin acceso desde la aplicación; lo que sigue sobre 22 puntuables describe ese banco completo. Los libros de cada área están en `src/data/area-resources.json`; los de Finanzas, en sus rutas. Spec: `docs/superpowers/specs/2026-11-28-v1-esencial.md`.
 
 ## Datos y cálculo
 

@@ -99,35 +99,6 @@
       "reviewedAt": "2027-01-01"
     }
   ],
-  "finanzas": [
-    {
-      "id": "libro-psicologia",
-      "title": "La psicología del dinero",
-      "author": "Morgan Housel",
-      "description": "Lectura para reflexionar sobre decisiones y comportamiento financiero; no reemplaza la organización de gastos esenciales.",
-      "url": "https://www.planetadelibros.com/libro-la-psicologia-del-dinero/334390",
-      "provider": "PlanetadeLibros",
-      "reviewedAt": "2026-11-01"
-    },
-    {
-      "id": "libro-babilonia",
-      "title": "El hombre más rico de Babilonia",
-      "author": "George S. Clason",
-      "description": "Fábulas sobre hábitos de ahorro; sus ejemplos no son instrucciones financieras personales.",
-      "url": "https://www.planetadelibros.com/libro-el-hombre-mas-rico-de-babilonia/400997",
-      "provider": "PlanetadeLibros",
-      "reviewedAt": "2026-11-01"
-    },
-    {
-      "id": "libro-gastos",
-      "title": "El arte de gastar dinero",
-      "author": "Morgan Housel",
-      "description": "Lectura sobre cómo pensar en los gastos y las decisiones a largo plazo.",
-      "url": "https://www.planetadelibros.com/libro-el-arte-de-gastar-dinero/426033",
-      "provider": "PlanetadeLibros",
-      "reviewedAt": "2026-11-01"
-    }
-  ],
   "crecimiento": [
     {
       "id": "crecimiento-mindset",
