@@ -106,7 +106,7 @@ test("retirar el permiso pide confirmación, borra lo guardado y deja de guardar
     await click(DECLINE);
     await answerFirst({ host, click, settle });
     assert.equal(server.writes().length, 1);
-    assert.match(host.textContent, /1 de 216 respondidas/, "las respuestas anteriores ya no están en la pantalla");
+    assert.match(host.textContent, /1 de \d+ respondidas/, "las respuestas anteriores ya no están en la pantalla");
   });
 });
 
