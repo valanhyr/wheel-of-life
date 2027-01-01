@@ -35,13 +35,13 @@ export function WheelHero() {
   );
 }
 
-export function Welcome({ denied = false }) {
+export function Welcome({ denied = false, onTrial, trialStarted = false }) {
   return (
     <main className="welcome">
       <div className="welcome__copy">
         {denied && (
           <p className="welcome__denied" role="alert">
-            Esta cuenta no tiene acceso todavía. Inicia sesión con una cuenta autorizada.
+            Esta cuenta no tiene acceso todavía. Inicia sesión con una cuenta autorizada. Mientras tanto, puedes probar Finanzas.
           </p>
         )}
         <h2 className="welcome__title">Descubre el equilibrio de tu vida</h2>
@@ -50,6 +50,14 @@ export function Welcome({ denied = false }) {
           La Rueda de la Vida te ayuda a visualizar cómo estás en ocho áreas clave, como salud, finanzas, trabajo o relaciones,
           a detectar desequilibrios y a decidir en qué enfocarte primero. Inicia sesión desde la cabecera para empezar.
         </p>
+        {onTrial && (
+          <div className="welcome__trial">
+            <button type="button" className="btn" onClick={onTrial}>
+              {trialStarted ? "Continuar mi prueba de Finanzas" : "Probar Finanzas sin registrarme"}
+            </button>
+            <p className="hint">12 preguntas. Tus respuestas se guardan solo en este dispositivo.</p>
+          </div>
+        )}
       </div>
       <WheelHero />
     </main>

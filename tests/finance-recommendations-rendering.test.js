@@ -13,7 +13,7 @@ test("only completed Finance shows route choices and transparent outbound resour
     const fixture = JSON.parse(readFileSync(new URL("./fixtures/finance-demo.json", import.meta.url), "utf8"));
     const finance = areas.find((area) => area.id === "finanzas");
     const render = (area, answers) => renderToStaticMarkup(React.createElement(SectionSummary, {
-      area, score: detailedResult(area.id, answers).score, perception: 5, onBack() {}, answers,
+      area, score: detailedResult(area.id, answers).score, perception: 5, tier: "extended", onBack() {}, answers,
     }));
     const html = render(finance, fixture.answers);
     for (const text of ["Rutas para avanzar", "Estabilizar mi situación actual", "Organizar mis finanzas", "Empezar o consolidar el ahorro", "Planificar mi futuro y crecer", "Libros recomendados", "Herramientas", "Sugerencias orientativas", "De pago", "Gratuito", "Ya lo conozco/uso", "No me encaja"]) assert.ok(html.includes(text), text);
@@ -45,7 +45,7 @@ test("production-mode rendering excludes demo cards and destinations", async () 
     const fixture = JSON.parse(readFileSync(new URL("./fixtures/finance-demo.json", import.meta.url), "utf8"));
     const area = areas.find(({ id }) => id === "finanzas");
     const html = renderToStaticMarkup(React.createElement(SectionSummary, {
-      area, score: detailedResult(area.id, fixture.answers).score, perception: 5, onBack() {}, answers: fixture.answers,
+      area, score: detailedResult(area.id, fixture.answers).score, perception: 5, tier: "extended", onBack() {}, answers: fixture.answers,
     }));
     assert.ok(html.includes("Rutas para avanzar"));
     assert.ok(!html.includes("Fichas Demo · solo desarrollo"));
