@@ -15,7 +15,7 @@
         },
         {
           "heading": "Almacenamiento local del navegador",
-          "content": "La pantalla de administración del catálogo, reservada a las personas que gestionan el sitio, guarda en el navegador qué columnas ha elegido ver cada una (clave «wol-frontdesk-columns»). No contiene respuestas del cuestionario. Si usas el cuestionario, la web no guarda tus respuestas en el almacenamiento local ni en cookies."
+          "content": "Si haces la prueba de Finanzas sin registrarte, tu navegador guarda en tu dispositivo tus respuestas y la puntuación que das a esa área (clave «wol-finance-trial»). Solo sirve para que puedas continuar la prueba y ver el resumen, y no se envía a nuestro servidor salvo que decidas añadirla a tu cuenta. Puedes borrarla desde la pantalla de la prueba o desde la configuración del navegador. Con la sesión iniciada, las respuestas se guardan en tu cuenta. La pantalla de administración del catálogo, reservada a quienes gestionan el sitio, guarda además qué columnas ha elegido ver cada persona (clave «wol-frontdesk-columns»)."
         },
         {
           "heading": "Cookies que no usamos",
@@ -27,7 +27,7 @@
         },
         {
           "heading": "Cómo borrar o bloquear las cookies",
-          "content": "Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Si bloqueas las cookies técnicas, no podrás iniciar sesión ni usar el cuestionario."
+          "content": "Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Si bloqueas las cookies técnicas, no podrás iniciar sesión ni usar el cuestionario completo."
         }
       ]
     },
@@ -42,7 +42,11 @@
         },
         {
           "heading": "Datos de tu cuenta",
-          "content": "Para usar el cuestionario tienes que iniciar sesión con Google. Guardamos el correo electrónico y el identificador de tu cuenta de Google, un identificador propio, la fecha de alta, tu tipo de acceso (usuario o administrador) y los datos necesarios para mantener tu sesión. No pedimos a Google tu nombre ni tu foto, y no recibimos tu contraseña. El acceso está limitado a una lista de correos autorizados, así que también guardamos el correo de quienes están en esa lista aunque todavía no hayan entrado."
+          "content": "Para usar el cuestionario completo tienes que iniciar sesión con Google. La prueba de Finanzas no lo requiere. Guardamos el correo electrónico y el identificador de tu cuenta de Google, un identificador propio, la fecha de alta, tu tipo de acceso (usuario o administrador) y los datos necesarios para mantener tu sesión. No pedimos a Google tu nombre ni tu foto, y no recibimos tu contraseña. El acceso está limitado a una lista de correos autorizados, así que también guardamos el correo de quienes están en esa lista aunque todavía no hayan entrado."
+        },
+        {
+          "heading": "Prueba de Finanzas sin registro",
+          "content": "Puedes probar el área de Finanzas sin crear una cuenta. En ese caso, tus respuestas y la puntuación que das a esa área se guardan solo en el navegador de tu dispositivo. No las recibimos ni podemos verlas. Siguen ahí hasta que las borres desde la pantalla de la prueba o borres los datos del navegador, y quien use el mismo navegador podría verlas. Si después inicias sesión, te ofreceremos añadirlas a tu cuenta; solo se envían si pulsas ese botón, y desde entonces se tratan como el resto de tus respuestas."
         },
         {
           "heading": "Tus respuestas al cuestionario",
@@ -117,7 +121,7 @@
         },
         {
           "heading": "Finalidad del sitio",
-          "content": "Rueda de la Vida ofrece un cuestionario de autoconocimiento sobre ocho áreas de la vida, con resultados orientativos y propuestas de reflexión. Para usarlo hay que iniciar sesión con una cuenta de Google autorizada."
+          "content": "Rueda de la Vida ofrece un cuestionario de autoconocimiento sobre ocho áreas de la vida, con resultados orientativos y propuestas de reflexión. El área de Finanzas se puede probar sin registrarse. Para usar el cuestionario completo hay que iniciar sesión con una cuenta de Google autorizada."
         },
         {
           "heading": "Los resultados no son un diagnóstico",

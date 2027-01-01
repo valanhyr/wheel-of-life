@@ -34,7 +34,7 @@ Del repositorio `wol-api` (revisado el 2027-01-01 en `ed48dc5`):
 1. **Cookies:** listar solo las cookies reales. Sin analítica, eliminar las menciones a análisis y banner.
 2. **Privacidad:** cubrir login y contacto con datos tratados, finalidad, base jurídica, conservación, destinatarios, transferencias internacionales si las hay, derechos y cómo ejercerlos, y reclamación ante la autoridad de control.
 3. **Respuestas del cuestionario:** explicar que se guardan en la cuenta mientras se responde (`/api/v1/evaluations`), que hay historial y que el archivo exportado no está cifrado. Pueden revelar datos de salud (artículo 9 del RGPD): indicar la base jurídica y que responder es voluntario.
-   - Cuando se publique la prueba de Finanzas sin registro (pedida el 2027-01-01, se desarrolla aparte), añadir que esas respuestas se guardan solo en el dispositivo: clave usada, cómo borrarlas y qué ocurre con ellas al registrarse. Corregir a la vez las frases que dicen que siempre hay que iniciar sesión y que no se usa el almacenamiento local para respuestas.
+   - Prueba de Finanzas sin registro (PR 5): las respuestas se guardan solo en `localStorage` (`wol-finance-trial`), se pueden borrar desde la prueba y solo se suben a la cuenta si la persona pulsa el botón. Los textos ya lo recogen, así que no se deben publicar antes que esa función. Si el registro se abre a todo el mundo, quitar las menciones a la lista de correos autorizados.
 4. **Aviso legal:** identificar al titular y mencionar los enlaces de afiliación de Amazon del pie.
 5. Actualizar `effectiveDate` con la fecha real de publicación.
 6. Mantener el formato JSON y las rutas `/cookies`, `/privacidad` y `/aviso-legal`.

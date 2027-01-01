@@ -9,12 +9,12 @@ test("Cookies no anuncia analítica opcional ni un banner que no existen", () =>
   const text = textOf("cookies");
   assert.doesNotMatch(text, /banner|cookies opcionales/i);
   assert.match(text, /No usamos cookies de análisis/);
-  for (const name of [/wol-frontdesk-columns/, /__Host-wol_oauth/, /__Host-wol_session/]) assert.match(text, name);
+  for (const name of [/wol-finance-trial/, /wol-frontdesk-columns/, /__Host-wol_oauth/, /__Host-wol_session/]) assert.match(text, name);
 });
 
 test("Privacidad declara la cuenta, las respuestas guardadas, el contacto y los derechos", () => {
   const text = textOf("privacidad");
-  for (const fact of [/identificador de tu cuenta de Google/, /Google/, /Cloudflare/, /guardamos en tu cuenta/, /salud/, /bienestar emocional/, /situación económica/, /asunto y el mensaje/, /consentimiento explícito/, /no está cifrado/, /retirar tu consentimiento/, /Agencia Española de Protección de Datos/]) {
+  for (const fact of [/identificador de tu cuenta de Google/, /Google/, /Cloudflare/, /guardamos en tu cuenta/, /salud/, /bienestar emocional/, /situación económica/, /asunto y el mensaje/, /consentimiento explícito/, /no está cifrado/, /sin registro/, /solo en el navegador de tu dispositivo/, /retirar tu consentimiento/, /Agencia Española de Protección de Datos/]) {
     assert.match(text, fact);
   }
 });
