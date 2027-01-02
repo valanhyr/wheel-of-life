@@ -24,8 +24,12 @@ Las respuestas pueden revelar datos de salud. No se guarda ninguna en la cuenta 
 8. Si en la misma pestaña entra otra cuenta, lo respondido por la anterior se descarta.
 9. La prueba de Finanzas del dispositivo solo se ofrece para la cuenta después de aceptar, y solo se sube si la persona pulsa
    "Añadir a mi cuenta".
+10. La pantalla indica el plazo decidido el 2/1/2027: hasta 2 años sin actividad, o antes si se retira el permiso. El borrado
+    automático por inactividad es un cambio aparte en `wol-api`, todavía sin hacer.
+11. Para aceptar hay que marcar "Tengo 18 años o más", que no viene marcada. Al formar parte del texto, queda registrada con la
+    versión aceptada. Continuar sin guardar no la exige.
 
 ## Criterios de aceptación
 
-- Tests del cliente y de la aplicación completa para los requisitos 1, 2 y 4 a 9.
+- Tests del cliente y de la aplicación completa para los requisitos 1, 2, 4 a 9 y 11.
 - `npm test` y `npm run build` pasan.

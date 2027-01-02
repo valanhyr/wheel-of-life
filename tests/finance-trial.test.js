@@ -159,6 +159,7 @@ test("la prueba no se ofrece ni se sube hasta que la persona acepta guardar sus 
     assert.ok(window.localStorage.getItem(TRIAL_KEY), "sigue solo en el dispositivo");
 
     await click("Guardar en mi cuenta");
+    await act(async () => { host.querySelector('.consent input[type="checkbox"]').click(); });
     await click("Acepto que se guarden mis respuestas");
     assert.equal(calls.some((c) => c.method === "PATCH"), false, "aceptar no sube la prueba por sí solo");
     await click("Añadir a mi cuenta");

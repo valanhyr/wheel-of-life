@@ -134,6 +134,9 @@ ul {
 .consent__details dt { font-weight: 700; }
 .consent__details dd { color: var(--text-muted); }
 .consent__saved { display: grid; justify-items: start; gap: .5rem; padding: .9rem 1rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.consent__age { display: grid; gap: .35rem; }
+.consent__age label { display: flex; align-items: center; gap: .6rem; font-weight: 700; cursor: pointer; }
+.consent__age input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent-1); }
 .consent__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .consent__actions .btn { flex: 1 1 16rem; }
 .consent__saved .header-link { padding-inline: 0; color: var(--text); text-decoration: underline; }

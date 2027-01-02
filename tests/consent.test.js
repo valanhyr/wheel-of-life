@@ -9,6 +9,9 @@ const DECLINE = "Continuar sin guardar";
 const WITHDRAW = "Retirar permiso y borrar respuestas";
 const evaluationCalls = (server) => server.calls.filter((c) => c.url.startsWith("/api/v1/evaluations"));
 
+const confirmAge = async (host) => { await act(async () => { host.querySelector('.consent input[type="checkbox"]').click(); }); };
+const accept = async ({ host, click }) => { await confirmAge(host); await click(ACCEPT); };
+
 /** Responde la primera pregunta de un área desde la rueda. */
 async function answerFirst({ host, click, settle }) {
   const press = async (element) => { await act(async () => { element.dispatchEvent(new window.MouseEvent("click", { bubbles: true })); }); await settle(); };
@@ -42,15 +45,35 @@ test("sin permiso pregunta antes de leer o guardar nada y al aceptar retoma lo g
     await mount();
     assert.match(host.textContent, /¿Guardamos tus respuestas en tu cuenta\?/);
     assert.match(host.textContent, /salud/);
+    assert.match(host.textContent, /2 años sin actividad/);
     assert.match(host.textContent, /Ya tienes respuestas guardadas/);
     assert.ok(host.querySelector('.consent a[href="/privacidad"]'));
     assert.deepEqual(evaluationCalls(server), []);
 
-    await click(ACCEPT);
+    await accept({ host, click });
     assert.deepEqual(server.writes().map((c) => [c.method, c.url, c.body]), [["PUT", "/api/v1/consent", { version: CONSENT_VERSION }]]);
     assert.match(host.textContent, /Los cambios se guardan automáticamente/);
     await click("Mis evaluaciones");
     assert.match(host.textContent, /Abierta ahora/);
+  });
+});
+
+test("no se puede aceptar sin confirmar que se tienen 18 años o más", async () => {
+  await run(async ({ host, mount, click, setFetch }) => {
+    const server = api({ consent: null });
+    setFetch(server.handler);
+    await mount();
+    const checkbox = host.querySelector('.consent input[type="checkbox"]');
+    assert.equal(checkbox.checked, false, "no viene marcada");
+    assert.match(checkbox.closest("label").textContent, /Tengo 18 años o más/);
+    await click(ACCEPT);
+    assert.match(host.querySelector('.consent [role="alert"]').textContent, /18 años o más/);
+    assert.deepEqual(server.writes(), []);
+
+    await confirmAge(host);
+    assert.equal(host.querySelector('.consent [role="alert"]'), null);
+    await click(ACCEPT);
+    assert.deepEqual(server.writes().map((c) => [c.method, c.url]), [["PUT", "/api/v1/consent"]]);
   });
 });
 
@@ -77,7 +100,7 @@ test("continuar sin guardar permite responder; al aceptar después se guarda com
     assert.deepEqual(evaluationCalls(server), []);
 
     await click("Guardar en mi cuenta");
-    await click(ACCEPT);
+    await accept({ host, click });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 900)); });
     await settle();
     assert.equal(server.evaluations.length, 2, "la anterior sigue en el historial");
@@ -134,7 +157,7 @@ test("si no se puede comprobar o registrar el permiso no se guarda nada", async 
     server.state.consentStatus = 200;
     await click("Reintentar");
     server.state.consentStatus = 500;
-    await click(ACCEPT);
+    await accept({ host, click });
     assert.match(host.textContent, /No se pudo registrar tu permiso/);
     assert.deepEqual(evaluationCalls(server), []);
     await click(DECLINE);
@@ -153,7 +176,7 @@ test("si entra otra cuenta en la misma pestaña no hereda el permiso ni las resp
     await act(async () => { document.dispatchEvent(new window.Event("visibilitychange")); });
     await settle();
     assert.match(host.textContent, /¿Guardamos tus respuestas/);
-    await click(ACCEPT);
+    await accept({ host, click });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 900)); });
     await settle();
     assert.deepEqual(evaluationCalls(server).map((c) => c.method), ["GET"], "no se guarda lo de la cuenta anterior");

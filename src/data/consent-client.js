@@ -2,7 +2,7 @@
 const URL = "/api/v1/consent";
 
 /** Fecha del texto de ConsentScreen. Hay que cambiarla si cambia lo que se acepta: se vuelve a preguntar a todo el mundo. */
-export const CONSENT_VERSION = "2027-01-01";
+export const CONSENT_VERSION = "2027-01-02";
 
 async function read(response) {
   const data = response.ok ? await response.json().catch(() => null) : null;
