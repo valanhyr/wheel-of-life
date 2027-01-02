@@ -21,6 +21,7 @@ De la propietaria:
 1. Identidad del responsable, domicilio si procede y correo de contacto.
 2. Plazos de conservación de cuentas, sesiones y mensajes.
 3. Si habrá analítica. Por defecto, no.
+   Edad mínima: 18 años (decidido por vanessa el 2027-01-02). La aplicación todavía no lo pregunta.
 
 Del repositorio `wol-api` (revisado el 2027-01-01 en `ed48dc5`):
 4. Cookies: `__Host-wol_oauth` (10 minutos) y `__Host-wol_session` (7 días). Ambas son técnicas.
