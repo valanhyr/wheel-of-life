@@ -21,7 +21,7 @@ De la propietaria:
 1. Identidad del responsable, domicilio si procede y correo de contacto.
 2. Plazos de conservación de cuentas, sesiones y mensajes.
 3. Si habrá analítica. Por defecto, no.
-   Edad mínima: 18 años (decidido por vanessa el 2027-01-02). La aplicación todavía no lo pregunta.
+   Edad mínima: 18 años (decidido por vanessa el 2027-01-02). La PR 6 pide confirmarla para aceptar el guardado en la cuenta, pero no al continuar sin guardar ni en la prueba de Finanzas.
    Conservación de la cuenta y las respuestas: hasta 2 años sin actividad, o antes si la persona lo pide (decidido por vanessa el 2027-01-02). Requisito previo a publicar: el borrado por inactividad en `wol-api`, que hoy no existe ni registra la última actividad de una cuenta. El plazo de los mensajes de contacto sigue pendiente.
 
 Del repositorio `wol-api` (revisado el 2027-01-01 en `ed48dc5`):
