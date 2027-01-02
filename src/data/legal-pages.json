@@ -46,11 +46,11 @@
         },
         {
           "heading": "Prueba de Finanzas sin registro",
-          "content": "Puedes probar el área de Finanzas sin crear una cuenta. En ese caso, tus respuestas y la puntuación que das a esa área se guardan solo en el navegador de tu dispositivo. No las recibimos ni podemos verlas. Siguen ahí hasta que pulses «Borrar mis respuestas» en la prueba o borres los datos del navegador, y quien use el mismo navegador podría verlas. Si después inicias sesión, te ofreceremos añadirlas a tu cuenta; solo se envían si pulsas «Añadir a mi cuenta». Cuando se han guardado en ella, la copia de tu dispositivo se borra y se tratan como el resto de tus respuestas. Si pulsas «Descartar», se borran sin enviarse."
+          "content": "Puedes probar el área de Finanzas sin crear una cuenta. En ese caso, tus respuestas y la puntuación que das a esa área se guardan solo en el navegador de tu dispositivo. No las recibimos ni podemos verlas. Siguen ahí hasta que pulses «Borrar mis respuestas» en la prueba o borres los datos del navegador, y quien use el mismo navegador podría verlas. Si después inicias sesión y aceptas que guardemos tus respuestas, te ofreceremos añadirlas a tu cuenta; solo se envían si pulsas «Añadir a mi cuenta». Cuando se han guardado en ella, la copia de tu dispositivo se borra y se tratan como el resto de tus respuestas. Si pulsas «Descartar», se borran sin enviarse."
         },
         {
           "heading": "Tus respuestas al cuestionario",
-          "content": "Mientras respondes con la sesión iniciada, guardamos en tu cuenta la puntuación que das a cada una de las ocho áreas (salud, emocional, relaciones, familia, trabajo, finanzas, crecimiento y ocio) y tu respuesta a cada pregunta. También guardamos cuándo se creó, se modificó y se finalizó cada evaluación, y la versión del cuestionario. No guardamos los resultados, que se calculan cada vez a partir de tus respuestas. El guardado es automático y conservamos tus evaluaciones anteriores para que puedas consultarlas en «Mis evaluaciones». Si aparece el aviso de que el progreso no se guarda en tu cuenta, las respuestas solo están en la página abierta y se pierden al cerrarla."
+          "content": "Si aceptas que guardemos tus respuestas, mientras respondes con la sesión iniciada guardamos en tu cuenta la puntuación que das a cada una de las ocho áreas (salud, emocional, relaciones, familia, trabajo, finanzas, crecimiento y ocio) y tu respuesta a cada pregunta. También guardamos cuándo se creó, se modificó y se finalizó cada evaluación, y la versión del cuestionario. No guardamos los resultados, que se calculan cada vez a partir de tus respuestas. El guardado es automático y conservamos tus evaluaciones anteriores para que puedas consultarlas en «Mis evaluaciones». Si no lo aceptas, puedes responder igualmente. En ese caso, o si aparece el aviso de que el progreso no se guarda en tu cuenta, las respuestas solo están en la página abierta y se pierden al cerrarla."
         },
         {
           "heading": "Datos especialmente sensibles",
@@ -70,7 +70,7 @@
         },
         {
           "heading": "Base jurídica",
-          "content": "Tratamos los datos de tu cuenta para prestarte el servicio que solicitas (artículo 6.1.b del RGPD). Tratamos tus respuestas con tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD). [PENDIENTE: la aplicación todavía no pide este consentimiento; hay que añadir ese paso antes de publicar este texto]. Tratamos los mensajes de contacto con el consentimiento que das al enviar el formulario (artículo 6.1.a) y los datos técnicos por nuestro interés legítimo en mantener la web segura (artículo 6.1.f)."
+          "content": "Tratamos los datos de tu cuenta para prestarte el servicio que solicitas (artículo 6.1.b del RGPD). Tratamos tus respuestas con tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD). Te lo pedimos en una pantalla propia antes de guardar nada y registramos la fecha y la versión del texto que aceptas, para poder demostrarlo. [PENDIENTE: publicar antes esa pantalla (PR 6) y eliminar esta nota]. Tratamos los mensajes de contacto con el consentimiento que das al enviar el formulario (artículo 6.1.a) y los datos técnicos por nuestro interés legítimo en mantener la web segura (artículo 6.1.f)."
         },
         {
           "heading": "Cómo se calculan tus resultados",
@@ -78,7 +78,7 @@
         },
         {
           "heading": "Cuánto tiempo conservamos tus datos",
-          "content": "La sesión caduca a los 7 días. Datos de la cuenta: [PENDIENTE: plazo]. Evaluaciones y respuestas: [PENDIENTE: plazo]. Mensajes de contacto: [PENDIENTE: plazo]. Después los eliminaremos, salvo que la ley nos obligue a conservarlos bloqueados durante más tiempo."
+          "content": "La sesión caduca a los 7 días. Conservamos tu cuenta y tus respuestas mientras uses la aplicación y las eliminamos cuando pasan 2 años sin actividad. [PENDIENTE: este borrado todavía no existe; hay que programarlo antes de publicar este texto]. Puedes pedir que las borremos antes. Mensajes de contacto: [PENDIENTE: plazo]. Solo conservaremos datos durante más tiempo, bloqueados, si la ley nos obliga."
         },
         {
           "heading": "Quién puede acceder a tus datos",
@@ -94,7 +94,7 @@
         },
         {
           "heading": "Tus derechos",
-          "content": "Puedes pedirnos acceder a tus datos, rectificarlos, suprimirlos, limitar su tratamiento, oponerte a él y recibirlos en un formato que puedas llevar a otro servicio. También puedes retirar tu consentimiento en cualquier momento, sin que eso afecte a lo tratado antes. Para borrar tu cuenta o tus evaluaciones, o ejercer cualquier otro derecho, escribe a [PENDIENTE: correo de contacto para privacidad]. Te responderemos en el plazo de un mes, que la ley permite ampliar en casos complejos."
+          "content": "Puedes pedirnos acceder a tus datos, rectificarlos, suprimirlos, limitar su tratamiento, oponerte a él y recibirlos en un formato que puedas llevar a otro servicio. También puedes retirar tu consentimiento en cualquier momento, sin que eso afecte a lo tratado antes: en el menú de tu cuenta, pulsa «Retirar permiso y borrar respuestas» y se borrarán todas tus evaluaciones. Conservaremos el registro de que diste y retiraste el permiso mientras exista tu cuenta. Para borrar tu cuenta o ejercer cualquier otro derecho, escribe a [PENDIENTE: correo de contacto para privacidad]. Te responderemos en el plazo de un mes, que la ley permite ampliar en casos complejos."
         },
         {
           "heading": "Reclamaciones",

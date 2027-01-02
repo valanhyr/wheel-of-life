@@ -13,7 +13,7 @@ Que Cookies, Privacidad y Aviso legal describan lo que la aplicación hace de ve
 
 ## Estado (2027-01-01)
 
-Hay un borrador en `legal-pages.json` (plan: `docs/superpowers/plans/2027-01-01-textos-legales.md`). Los datos que faltan están marcados como `[PENDIENTE: …]` y no se debe publicar mientras quede alguno. Además, la aplicación no pide consentimiento explícito antes de guardar respuestas que pueden revelar datos de salud: ese paso necesita su propia spec y es requisito para publicar.
+Hay un borrador en `legal-pages.json` (plan: `docs/superpowers/plans/2027-01-01-textos-legales.md`). Los datos que faltan están marcados como `[PENDIENTE: …]` y no se debe publicar mientras quede alguno. El consentimiento explícito antes de guardar respuestas está en la PR 6 y en la PR 1 de `wol-api`: ambas tienen que estar desplegadas antes de publicar estos textos.
 
 ## Información necesaria antes de implementar
 
@@ -22,6 +22,7 @@ De la propietaria:
 2. Plazos de conservación de cuentas, sesiones y mensajes.
 3. Si habrá analítica. Por defecto, no.
    Edad mínima: 18 años (decidido por vanessa el 2027-01-02). La aplicación todavía no lo pregunta.
+   Conservación de la cuenta y las respuestas: hasta 2 años sin actividad, o antes si la persona lo pide (decidido por vanessa el 2027-01-02). Requisito previo a publicar: el borrado por inactividad en `wol-api`, que hoy no existe ni registra la última actividad de una cuenta. El plazo de los mensajes de contacto sigue pendiente.
 
 Del repositorio `wol-api` (revisado el 2027-01-01 en `ed48dc5`):
 4. Cookies: `__Host-wol_oauth` (10 minutos) y `__Host-wol_session` (7 días). Ambas son técnicas.
