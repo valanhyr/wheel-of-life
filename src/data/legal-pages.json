@@ -42,7 +42,7 @@
         },
         {
           "heading": "Datos de tu cuenta",
-          "content": "Para usar el cuestionario completo tienes que iniciar sesión con Google. La prueba de Finanzas no lo requiere. Guardamos el correo electrónico y el identificador de tu cuenta de Google, un identificador propio, la fecha de alta, tu tipo de acceso (usuario o administrador) y los datos necesarios para mantener tu sesión. No pedimos a Google tu nombre ni tu foto, y no recibimos tu contraseña. El acceso está limitado a una lista de correos autorizados, así que también guardamos el correo de quienes están en esa lista aunque todavía no hayan entrado."
+          "content": "Para usar el cuestionario completo tienes que iniciar sesión con Google. La prueba de Finanzas no lo requiere. Guardamos el correo electrónico y el identificador de tu cuenta de Google, un identificador propio, la fecha de alta y la de tu última actividad, tu tipo de acceso (usuario o administrador) y los datos necesarios para mantener tu sesión. No pedimos a Google tu nombre ni tu foto, y no recibimos tu contraseña. El acceso está limitado a una lista de correos autorizados, así que también guardamos el correo de quienes están en esa lista aunque todavía no hayan entrado."
         },
         {
           "heading": "Prueba de Finanzas sin registro",
@@ -78,7 +78,7 @@
         },
         {
           "heading": "Cuánto tiempo conservamos tus datos",
-          "content": "La sesión caduca a los 7 días. Conservamos tu cuenta y tus respuestas mientras uses la aplicación y las eliminamos cuando pasan 2 años sin actividad. [PENDIENTE: este borrado todavía no existe; hay que programarlo antes de publicar este texto]. Puedes pedir que las borremos antes. Mensajes de contacto: [PENDIENTE: plazo]. Solo conservaremos datos durante más tiempo, bloqueados, si la ley nos obliga."
+          "content": "La sesión caduca a los 7 días. Conservamos tu cuenta y tus respuestas mientras uses la aplicación. Si pasan 2 años sin actividad, es decir, sin que entres ni uses la web con la sesión iniciada, eliminamos tu cuenta, tus sesiones, tus evaluaciones y el registro de tu permiso. No te avisaremos antes de hacerlo. [PENDIENTE: publicar antes este borrado (PR 2 de wol-api) y eliminar esta nota]. Tu correo seguirá en la lista de accesos autorizados hasta que pidas que lo quitemos o deje de ser necesario. Puedes pedir que borremos todo antes. Mensajes de contacto: [PENDIENTE: plazo]. Solo conservaremos datos durante más tiempo, bloqueados, si la ley nos obliga."
         },
         {
           "heading": "Quién puede acceder a tus datos",
