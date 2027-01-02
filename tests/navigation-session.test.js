@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import React, { act } from "react";
 import { createServer } from "vite";
 import { Window } from "happy-dom";
+import { CONSENT_VERSION } from "../src/data/consent-client.js";
 
 const catalog = JSON.parse(readFileSync(new URL("./fixtures/catalog-api.json", import.meta.url), "utf8"));
 const user = { id: "u1", email: "ana@example.com" };
@@ -12,7 +13,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Monta la aplicación completa. Sin `routes`, hay sesión y el catálogo falla: se usa la copia local y no se guarda. */
 async function withApp(check, { path = "/", routes = {} } = {}) {
   const window = new Window({ url: `http://127.0.0.1:5173${path}` });
-  const handlers = { "/api/v1/me": () => Response.json({ user }), ...routes };
+  const handlers = { "/api/v1/me": () => Response.json({ user }), "/api/v1/consent": () => Response.json({ consent: { version: CONSENT_VERSION }, savedEvaluations: 0 }), ...routes };
   const fetchImpl = async (url, options = {}) => {
     const handler = handlers[`${options.method ?? "GET"} ${url}`] ?? handlers[url];
     return handler ? handler(options) : new Response(null, { status: 503 });

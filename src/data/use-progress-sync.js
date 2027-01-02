@@ -11,9 +11,11 @@ import {
  *   la pantalla con `apply({ answers, selfEval })`.
  * - No crea ninguna evaluación hasta que hay un cambio real, y entonces guarda solo las diferencias, agrupadas con un
  *   pequeño retraso (`debounceMs`) y en serie.
+ * - Si la referencia `keepLocal` vale true al activarse, lo que hay en la pantalla se guarda como evaluación nueva en
+ *   lugar de sustituirlo por la que estaba en curso.
  * - Estados: off (sin sesión o sin catálogo de la API), loading, idle (sin cambios), saving, saved y error.
  */
-export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, debounceMs = 800 }) {
+export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, keepLocal, debounceMs = 800 }) {
   const [state, setState] = useState({ status: enabled ? "loading" : "off", readOnly: false, evaluationId: null, error: null });
   const [reload, setReload] = useState(0);
   const store = useRef({ id: null, saved: emptySnapshot(), loaded: false, readOnly: false, timer: null, chain: Promise.resolve(), generation: 0 });
@@ -100,11 +102,14 @@ export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, 
       return undefined;
     }
     setState({ status: "loading", readOnly: false, evaluationId: null, error: null });
+    // Solo vale para esta carga; si falla, `retry` ya conserva lo que haya en la pantalla.
+    const keep = Boolean(keepLocal?.current);
+    if (keepLocal) keepLocal.current = false;
     (async () => {
       try {
         const current = latestInProgress(await listEvaluations());
         if (generation !== s.generation) return;
-        if (current) {
+        if (current && !keep) {
           const evaluation = await getEvaluation(current.id);
           if (generation !== s.generation) return;
           adopt(evaluation);
@@ -116,7 +121,7 @@ export function useProgressSync({ enabled, catalogId, answers, selfEval, apply, 
       }
     })();
     return () => { s.generation += 1; clearTimeout(s.timer); };
-  }, [enabled, catalogId, reload, adopt, set]);
+  }, [enabled, catalogId, reload, adopt, set, keepLocal]);
 
   useEffect(() => {
     if (pending()) schedule();

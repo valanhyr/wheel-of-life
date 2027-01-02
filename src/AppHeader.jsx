@@ -5,7 +5,7 @@ export function displayName(email) {
   return email.slice(0, email.indexOf("@"));
 }
 
-export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onHistory, onNew, onLogin, onLogout, onRetry, onHeightChange }) {
+export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, onImport, onHistory, onNew, onLogin, onLogout, onWithdraw, onRetry, onHeightChange }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const navToggleRef = useRef(null);
@@ -98,6 +98,7 @@ export function AppHeader({ session, hasEditor, showEditor, onEdit, onExport, on
             </button>
             {menuOpen && <div className="account__menu" id="account-menu">
               <span className="account__name">{displayName(session.user.email)}</span>
+              {onWithdraw && <button type="button" className="account__logout" onClick={() => { setMenuOpen(false); onWithdraw(); }}>Retirar permiso y borrar respuestas</button>}
               <button type="button" className="account__logout" onClick={onLogout} disabled={session.loggingOut}>Cerrar sesión</button>
               {session.logoutError && <p className="account__error" role="alert">No se pudo cerrar la sesión.</p>}
             </div>}

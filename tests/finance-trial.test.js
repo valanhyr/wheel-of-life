@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import React, { act } from "react";
 import { createServer } from "vite";
 import { Window } from "happy-dom";
+import { CONSENT_VERSION } from "../src/data/consent-client.js";
 import { clearTrial, loadTrial, saveTrial, TRIAL_KEY } from "../src/data/finance-trial.js";
 import { optionsFor, questionsForTier } from "../src/data/scoring.js";
 
@@ -41,7 +42,7 @@ test("sin almacenamiento disponible la prueba no falla", () => {
   assert.doesNotThrow(() => clearTrial(blocked));
 });
 
-async function run({ signedIn = false, evaluations = [], listFails = false, stored, search = "" }, check) {
+async function run({ signedIn = false, evaluations = [], listFails = false, consent = CONSENT_VERSION, stored, search = "" }, check) {
   const window = new Window({ url: `http://127.0.0.1:5173/${search}` });
   if (stored) window.localStorage.setItem(TRIAL_KEY, JSON.stringify(stored));
   window.confirm = () => true;
@@ -51,6 +52,10 @@ async function run({ signedIn = false, evaluations = [], listFails = false, stor
     calls.push({ method, url, body: options.body ? JSON.parse(options.body) : undefined });
     if (url === "/api/v1/me") return signedIn ? Response.json({ user }) : new Response(null, { status: 401 });
     if (url === "/api/v1/catalog") return Response.json(catalog);
+    if (url === "/api/v1/consent") {
+      if (method === "PUT") consent = calls.at(-1).body.version;
+      return Response.json({ consent: consent && { version: consent }, savedEvaluations: evaluations.length });
+    }
     if (url === "/api/v1/evaluations" && method === "GET") return listFails ? new Response(null, { status: 503 }) : Response.json({ evaluations });
     if (url === "/api/v1/evaluations") return Response.json({ id: "new" });
     const found = evaluations.find((e) => url.endsWith(`/${e.id}`));
@@ -141,6 +146,26 @@ test("al iniciar sesión la prueba solo pasa a la cuenta si la persona lo pide",
     assert.deepEqual(write.body, { perceptions: { finanzas: 7 }, answers: complete });
     assert.equal(window.localStorage.getItem(TRIAL_KEY), null);
     assert.doesNotMatch(host.textContent, /guardadas en este dispositivo/);
+  });
+});
+
+test("la prueba no se ofrece ni se sube hasta que la persona acepta guardar sus respuestas", async () => {
+  await run({ signedIn: true, consent: null, stored: { answers: complete, perception: 7 } }, async ({ window, host, click, settle, calls }) => {
+    assert.match(host.textContent, /¿Guardamos tus respuestas en tu cuenta\?/);
+    assert.doesNotMatch(host.textContent, /respuestas de Finanzas guardadas en este dispositivo/);
+    await click("Continuar sin guardar");
+    assert.doesNotMatch(host.textContent, /respuestas de Finanzas guardadas en este dispositivo/);
+    assert.equal(calls.some((c) => c.method !== "GET" || c.url.startsWith("/api/v1/evaluations")), false);
+    assert.ok(window.localStorage.getItem(TRIAL_KEY), "sigue solo en el dispositivo");
+
+    await click("Guardar en mi cuenta");
+    await act(async () => { host.querySelector('.consent input[type="checkbox"]').click(); });
+    await click("Acepto que se guarden mis respuestas");
+    assert.equal(calls.some((c) => c.method === "PATCH"), false, "aceptar no sube la prueba por sí solo");
+    await click("Añadir a mi cuenta");
+    await settle(250);
+    assert.deepEqual(calls.find((c) => c.method === "PATCH").body, { perceptions: { finanzas: 7 }, answers: complete });
+    assert.equal(window.localStorage.getItem(TRIAL_KEY), null);
   });
 });
 
